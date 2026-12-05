@@ -51,6 +51,35 @@ So the inside air reaches about **45-53 C** at 37.8 C ambient, **before** adding
 
 Recommendation: plan for **revised C**, and confirm with a bench test (see section 6). For the **mid-November drivetrain prototype** there is no enclosure: it runs open-frame on the bench, so the only cooling item is the optional MDDS30 5 V fans.
 
+### 4.1 Heat pipes (added 2026-12-01, team's preferred direction)
+
+Idea: copper heat pipes carry heat from the hottest parts straight through the sealed wall to fins outside, so that heat never enters the bay air. A heat pipe is passive (sealed copper tube, small amount of fluid, wick inside): no pump, no compressor, no power. A vapor-compression (air-conditioner) loop was considered and rejected: we only need to move heat out, not cool below ambient, and a compressor adds power draw, mass and refrigerant handling, and does not like tilt and vibration.
+
+Where it fits:
+- **Jetson Orin Nano (up to 25 W): best target.** It is the largest source, and today its own fan only stirs hot air inside a sealed box. Replace or extend its heatsink with a heat-pipe block that ends in fins outside.
+- **DDR-60G-12 (5.9 W):** possible, only if a flat face or clamp block can be made (datasheet lists no heatsink face).
+- **MDDS30 x3: no.** Fins face up and the board sits on standoffs (see correction above); they stay on the revised-C air-to-air exchanger.
+
+Numbers found so far (heat-pipe research, 2026-12-01; sources HP1-HP5 below):
+
+| Item | Value | Source |
+|---|---|---|
+| Powder-wick round pipe, 250 mm, horizontal | 6 mm: 29.3 W; 8 mm: 45.0 W | Wakefield-Vette catalog p.66 [HP1] |
+| Same pipes flattened to 3.0 mm | 6 mm: 22.0 W; 8 mm: 37.0 W | [HP1] |
+| Orientation | Standard wick working against gravity (hot end above cold end) loses close to **90%** of Qmax | Celsia design guide [HP2] |
+| Design margin used by Celsia | 25% derating, plus 2.5% per 45 deg bend | [HP2] |
+| Jetson example | NVIDIA example: 25 W, 55 C ambient, 95 C SoC target -> cooling solution 1.60 C/W (example only, not the throttle point) | NVIDIA Thermal Design Guide v1.5 [HP3] |
+| Candidate parts to test | Wakefield-Vette 110583 (8 x 200 mm round), 110580 (6 x 200 mm); ATS-NVP-3281-C2-R1 (Orin Nano heatsink, fit TBD) | [HP4], [HP5] |
+| Price, mass, tilt-rated Qmax, wall-seal design, IP rating | **TBD** | |
+
+Design rules:
+1. Mount the outside fins **higher** than the heat source so the pipe works with gravity; use **sintered-powder** wick, which loses least when the rover tilts.
+2. Use the derated value, not the catalog Qmax: 45 W x 0.75 = about 34 W per 8 mm pipe **EST**, before bends and tilt. Plan 2 pipes for the Jetson until the bench test says otherwise.
+3. Seal where the pipe or its copper block passes the wall (flange + gasket or potting); IP rating to be verified on the bench.
+4. Check every other hot part on the Jetson module, not just the SoC (NVIDIA requires it) [HP3].
+
+Budget check (**EST**): to keep bay air at or below 50 C at 37.8 C ambient, the path for 33 W (Jetson + DC-DC) may rise only 12.2 C, so the whole path must be about **0.37 C/W** or better, before sun and MDDS30 heat. That is tight; the bench test decides.
+
 ## 5. Schematic plan (cooling part)
 
 The cooling hardware is small: fans, temperature sensors and their connections to the Teensy. It can be one sheet, `cooling.kicad_sch`, or a block on the controller sheet.
@@ -89,6 +118,13 @@ Pins 10/11 are also the default SPI pins (CS/MOSI). If SPI is needed later, move
 2. Put the Jetson at its chosen power mode and log the module temperature (`tegrastats`).
 3. Re-run the section 3 estimate with the real numbers and the mechanical team's box size.
 
+Heat-pipe tests (section 4.1), after test 1:
+
+4. **Single-pipe rig.** One 8 x 200 mm powder-wick pipe (Wakefield-Vette 110583) clamped in an aluminium block with a power resistor (e.g. 10-25 W) on one end and a finned heatsink on the other. Log heater block, pipe ends and air with DS18B20s. Result: measured C/W per pipe.
+5. **Tilt test.** Repeat test 4 with the heater end 30 deg below, level, and 30 deg above the fins. Result: worst-case W per pipe for the rover's tilt.
+6. **Jetson rig.** Heat-pipe block on the Jetson (or the ATS heatsink if it fits), fins outside a closed test box, Jetson at the chosen power mode for 30 min with `tegrastats`. Repeat with the inside fan off. Pass: no throttling and bay air <= 50 C at 37.8 C ambient (use a heat lamp or a hot day for the sun case).
+7. Spray-and-dust check of the wall seal, then decide the number of pipes.
+
 ## 7. Open items / questions
 
 - [ ] Box size and material from the mechanical team (drives section 3)
@@ -97,6 +133,7 @@ Pins 10/11 are also the default SPI pins (CS/MOSI). If SPI is needed later, move
 - [ ] Contactor coil power (Lance)
 - [ ] Choose the bay fan (dust-rated, 12 V, 4-wire) and filter
 - [ ] Physical Layout secondary task: not started
+- [ ] Heat pipes: ask the vendor for Qmax vs tilt and the heatsink thermal resistance; price and mass of 110583 / 110580; does ATS-NVP-3281-C2-R1 fit the dev kit; wall-seal design (tests 4-7)
 - [ ] The live Power Rail Table rows 1-4 now describe a 6S LiPo, an STM32 Nucleo, an OAK-D, an Ouster OS0 and "eight 24 V motors". That does not match the Teensy/Jetson/6-motor architecture and lists "fans" on the 5 V rail. Ask Toka where it came from.
 
 ## Sources
@@ -111,3 +148,8 @@ Pins 10/11 are also the default SPI pins (CS/MOSI). If SPI is needed later, move
 - Intel boxed processor fan connector table: https://htmlapp.alldatasheet.com/html-pdf/394713/INTEL/E2000/14932/97/E2000.html
 - DS18B20 datasheet: https://cdn.sparkfun.com/datasheets/Sensors/Temp/DS18B20.pdf
 - PJRC Teensy 4.1 PWM timers: https://www.pjrc.com/teensy/td_pulse.html
+- [HP1] Wakefield-Vette catalog, heat pipe selection table p.66: https://media.digikey.com/pdf/Data%20Sheets/Wakefield%20Thermal%20PDFs/2019_Catalog.pdf#page=66
+- [HP2] Celsia, Heat Pipe Design Guide: https://celsiainc.com/heat-sink-blog/heat-pipe-design-guide/
+- [HP3] NVIDIA Jetson Orin NX / Nano Thermal Design Guide v1.5: https://developer.download.nvidia.com/assets/embedded/secure/jetson/orin_nx/docs/Jetson-Orin-NX-Nano-Thermal-AppNote_TDG-11127-001v1.5.pdf
+- [HP4] Wakefield-Vette heat pipes 110580 / 110583: https://www.digikey.com/Site/Global/Layouts/DownloadPdf.ashx?pdfUrl=D57983E7FBA14E3BADCBD96C9432321E#page=6
+- [HP5] ATS heatsinks for NVIDIA Jetson modules (Digi-Key): https://www.digikey.de/en/product-highlight/a/advanced-thermal-solutions/heat-sink-for-nvidia-jetson-modules
