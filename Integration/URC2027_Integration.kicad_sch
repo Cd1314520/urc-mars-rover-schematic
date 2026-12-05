@@ -35,6 +35,17 @@
 		)
 		(uuid "75aa5c31-b31c-4f0f-8460-812782faf1da")
 	)
+	(text "Board-to-board connectors drawn on each sheet; cables W1-W55: Task5_Protection_Wiring_Connectors/HARNESS_PIN_MAP.md; P/Ns: CONNECTOR_BOM.md"
+		(exclude_from_sim no)
+		(at 25.4 41.91 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "5fee303c-5ff0-4632-9f9b-e773a4f6e6ae")
+	)
 	(sheet
 		(at 25.4 50.8)
 		(size 76.2 38.1)
