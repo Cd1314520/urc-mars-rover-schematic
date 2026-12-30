@@ -1,0 +1,23 @@
+* Sim 1a: contactor closes straight onto the empty bus capacitors
+.param VB=25.2
+.param RBAT=4m
+.param RWIRE=4.512m
+.param LLOOP=1u
+.param ESR=10m
+.param CBUS=9.17m
+.param RLEAK=10k
+Vbat  b   0    {VB}
+Rbat  b   n1   {RBAT}
+Rwire n1  n2   {RWIRE}
+Lloop n2  n3   {LLOOP}
+* K201 main contact closes at 0.1 ms
+S1    n3  bus  k 0 contact
+Vk    k   0    PULSE(0 1 0.1m 1n 1n 1 2)
+* bus capacitor with its series resistance
+Resr  bus c    {ESR}
+Cbus  c   0    {CBUS}
+* bus leakage
+Rleak bus 0    {RLEAK}
+.model contact sw(vt=0.5 vh=0 ron=1u roff=1e9)
+.tran 1u 3m 0 1u
+.end

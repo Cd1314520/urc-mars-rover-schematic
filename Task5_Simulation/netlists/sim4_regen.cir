@@ -1,0 +1,29 @@
+* Sim 4: the rover brakes and the drivers push the energy into the 24 V bus
+* Rover speed is a capacitor: V(e) = KE*speed, C = mass/KE^2, so 0.5*C*V(e)^2 = kinetic energy
+.param VB=25.2
+.param RBATT=1e9
+.param CBUS=9.17m
+.param MASS=50
+.param KE=8.9888
+.param V0=2.67
+.param IB=29.704
+.param RM6=0.13333
+.param RCHOP=1e9
+.param VON=30
+.param VOFF=29
+.param TSTOP=0.65
+Cm    e   0    {MASS/(KE*KE)} ic={KE*V0}
+* total motor braking current, fades out at standstill
+Bbr   e   0    I={IB}*(1-exp(-max(V(e),0)/0.05))
+* averaged H-bridges: braking power minus copper loss goes to the bus
+Bbus  0   bus  I=max(0,V(e)*{IB}-{IB}*{IB}*{RM6})/max(V(bus),5)
+Cbus  bus 0    {CBUS} ic={VB}
+* RBATT = pack + wire when connected, 1e9 when K201 is open
+Vbat  b   0    {VB}
+Rbatt b   bus  {RBATT}
+* brake chopper: ON above VON, OFF below VOFF
+Rchop bus c    {RCHOP}
+Schop c   0    bus 0 chop
+.model chop sw(vt={(VON+VOFF)/2} vh={(VON-VOFF)/2} ron=5m roff=1e9)
+.tran 50u {TSTOP} 0 50u uic
+.end

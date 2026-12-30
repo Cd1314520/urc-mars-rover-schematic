@@ -1,0 +1,7 @@
+converter,load_A,rating_A,use_pct,smallest_rating_for_80pct_A
+"DFR1015, 12 V rail with Jetson (drawn)",13.08,3,436,16.35
+"RSD-150B-12, 12 V rail, 1.6 A of fans",10.18,12.5,81.44,12.725
+"RSD-150B-12, 12 V rail, fans at most 1.4 A (change)",9.98,12.5,79.84,12.475
+"PST-DC/2419-5, 19 V Jetson (change)",2.84211,5,56.8421,3.55263
+"D36V28F5, 5 V rail, typical at 25.2 V input (proposed)",2.9,3.6,80.5556,3.625
+"RSD-30G-5, 5 V rail (change)",2.9,6,48.3333,3.625

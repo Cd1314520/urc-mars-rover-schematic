@@ -35,6 +35,7 @@ Integration/
   URC2027_Integration.kicad_pro   <- project file (Chris)
   URC2027_Integration.kicad_sch   <- root sheet: one box per subsystem (Chris)
   PDP.kicad_sch                   <- Bryan
+  PDP_Protection.kicad_sch        <- Bryan (contactors, E-stop, pre-charge, chopper)
   Compute_Logic.kicad_sch         <- Paul
   Drivetrain.kicad_sch            <- Krishna
   Comms_Navi.kicad_sch            <- Chris
@@ -49,7 +50,7 @@ Integration/
 
 **Use these exact file names.** The root sheet looks for your sheet by its file name. If you rename it, your box on the root sheet goes blank.
 
-Every sheet already exists. Comms_Navi is the real sheet; the others are **placeholders** that say "PLACEHOLDER" on the page. Upload your sheet with the same file name and it replaces the placeholder.
+Every sheet already exists. Drivetrain and Robo_Arm were drawn on 2026-12-30 from the owners' files and Task 5; see `DRIVE_ARM_NOTES.md`. Upload your sheet with the same file name to replace the current one. Then run `python Integration/check_integration.py`: it checks the cable pins and ERC.
 
 ---
 
@@ -75,9 +76,9 @@ The sheets use different names for the same rail today. KiCad will not join them
 |---|---|---|---|---|---|---|
 | 24 V after contactor | `24V_MAIN`, `24V_FUSED`, `24V_AUX` | `+24V` (local) | `24V_MAIN`, `24V_MAIN_IN` (local) | – | `24V_FROM_PDB` (local) | `24V_MAIN` / `24V_FUSED` (Bryan to say which is which) |
 | 12 V | `12V_MAIN` | – | – | `+12V` | `12V_IN` (local) | `12V_MAIN` |
-| 5 V | `5V_MAIN` (plus a typo `5A_MAIN`) | `+5V` (local) | `5V_MAIN` (local) | `+5V` | `5V_SCI` (local) | `5V_MAIN` |
+| 5 V | `5V_MAIN` | `+5V` (local) | `5V_MAIN` (local) | `+5V` | `5V_SCI` (local) | `5V_MAIN` |
 | 3.3 V | – | `+3V3` (local) | `3.3V` (local) | `+3V3_IMU` (local) | `3V3_SCI` (local) | Keep local: each sheet makes its own 3.3 V |
-| Ground | `GND` plus `12V_GND`, `5V_GND` | `GND` | `GND`, `SERVO_GND` | `GND` | `GND` | `GND` (one ground; Bryan to confirm `12V_GND` and `5V_GND` join it) |
+| Ground |  `GND` | `GND` | `GND`, `SERVO_GND` | `GND` | `GND` | `GND` (one ground) |
 
 A **local label** only works inside its own sheet. A rail that comes from the PDP has to be a **power symbol or a global label**, with exactly the agreed name.
 

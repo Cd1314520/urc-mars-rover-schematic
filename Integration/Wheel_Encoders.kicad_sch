@@ -5813,7 +5813,7 @@
 	(text "REVIEW: J804 / J814 pins 1-6 not tied to U801 outputs by design (pin order TBD until A/B order and VCC split confirmed, HARNESS_PIN_MAP 3.4)." (exclude_from_sim no) (at 15.24 149.86 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "6284707c-b509-4539-bb8b-bad2991f20a3"))
 	(text "W38 / W39: no harness until the board re-spin (HARNESS_PIN_MAP 3.2)." (exclude_from_sim no) (at 15.24 152.40 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "aa0edf65-c166-4c1a-b376-c25199162848"))
 	(text "REVIEW: J804 / J814 pin 7 +5V_ENC and pin 8 +3V3 are not tied to this board VCC: net from TASK5 s13 Encoders item 1 (VCC split), not drawn yet." (exclude_from_sim no) (at 15.24 156.21 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "8b708153-1387-4d8e-ab3a-3e3188eff4e8"))
-	(text "J801-J803 renamed from CH801-CH803 (fix B). This sheet = one board used twice: right board = second copy, refs J811-J814." (exclude_from_sim no) (at 15.24 160.02 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "492c3b1f-fd7d-4530-bc73-e2c44efa7265"))
+	(text "J801-J803 renamed from CH801-CH803. This sheet = one board used twice: right board = second copy, refs J811-J814." (exclude_from_sim no) (at 15.24 160.02 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "492c3b1f-fd7d-4530-bc73-e2c44efa7265"))
 	(text "J811-J813 not drawn (W43-W45 one-ended to AMT103). J814 drawn here only as the W39 cable end. W38 / W39 = placeholder, not closed." (exclude_from_sim no) (at 15.24 162.56 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "cc69cd59-3361-4848-bc4d-8ba0b681c983"))
 	(embedded_fonts no)
 )

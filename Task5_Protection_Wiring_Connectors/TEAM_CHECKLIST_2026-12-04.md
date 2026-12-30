@@ -25,7 +25,7 @@ For the next team meeting. Details and sources are in [TASK5_ROVER_PROTECTION.md
 | T2 | MDDS30 at drive current 20-30 min, log heatsink temp (cooling test 1) | MDDS30 heat number | Krishna | Cooling, D3 |
 | T3 | Offset insertion B1-B7 with sample parts (J216, J203, J305, Comms J4, J10/J303, GH 8, Micro-Fit 2x4) | Wrong plug cannot latch; if it can, record which pins touch | Chris | D10, order |
 | T4 | W53a CAN shift cable: plug it reversed and swap it with a straight jumper, check continuity. Power off: CAN_H-CAN_L ~60 ohm | No CAN_H on CAN_GND in any case; 60 ohm | Chris, Ricky | Arm CAN harness |
-| T5 | W1 one-contact-open check, including the USB hub (8.98 A total) | Each contact <= 80 % of 8.5 A | Chris | W1 connector |
+| T5 | W1 one-contact-open check, including the USB hub (8.98 A total) | Each contact <= 80 % of 6.5 A | Chris | W1 connector |
 | T6 | MDDS30 pre-power check, wheels off the ground (AN/DIG legs) | Right speed and direction at power-up | Krishna | First drive |
 | T7 | Bus voltage log during E-stop at speed (after D3 hardware) | Bus stays < 35 V | Bryan, Krishna | Speed limit removal |
 | T8 | EV200 coil current and pick-up at low battery (19.8 V) | Coil current; pulls in at 19.8 V | Bryan, Lance | F202, D9 |
@@ -41,4 +41,4 @@ For the next team meeting. Details and sources are in [TASK5_ROVER_PROTECTION.md
 
 ## D. Doc fixes left (Chris only, no meeting needed)
 
-W5/W20 housings in the diagram and §7.2; DTM contacts are 20 AWG but the wire is 22 AWG (AMT self-made option = IDC); encoder board text (§7.2, §7.9, GH 4 vs GH 5); 4 "P/N EST" outside the BOM; W55 Tycon end; P11 summary. Review: `_drive_snapshot/2026-11-30/_inputs/critic5_task2_round2_review.md`.
+W5/W20 housings in the diagram and §7.2; DTM contacts are 20 AWG but the wire is 22 AWG (AMT self-made option = IDC); encoder board text (§7.2, §7.9, GH 4 vs GH 5); 4 "P/N EST" outside the BOM; W55 Tycon end; P11 summary.

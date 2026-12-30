@@ -1,0 +1,17 @@
+* Sim 2: bolted short circuit, fuse not opening (prospective current)
+* R8 near 0 for a short at F201; R12 near 0 for a short at the PDP
+.param VB=25.2
+.param RBAT=4m
+.param R8=4.512m
+.param R12=5.381m
+.param LLOOP=1u
+Vbat  b   0    {VB}
+Rbat  b   n1   {RBAT}
+R8awg n1  n2   {R8}
+R12a  n2  n3   {R12}
+Lloop n3  n4   {LLOOP}
+Sflt  n4  0    f 0 fault
+Vf    f   0    PULSE(0 1 0.1m 1n 1n 1 2)
+.model fault sw(vt=0.5 vh=0 ron=1u roff=1e6)
+.tran 5u 5m 0 5u
+.end

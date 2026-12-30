@@ -15,3 +15,6 @@ fp-info-cache
 
 # Archives
 *.zip
+
+# Python cache
+__pycache__/
