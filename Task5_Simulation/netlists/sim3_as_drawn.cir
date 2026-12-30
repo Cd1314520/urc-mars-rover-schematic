@@ -1,0 +1,27 @@
+* Sim 3 (a0): PDP sheet exactly as drawn.
+* 24V_FUSED goes only to REC Supply+/Pack+. K201 A1 is fed only by REC System+15.
+* REC manual: pre-charge transistor ON during the timer, OFF when the coil is ON.
+.param VB=25.2
+.param RSRC=8.512m
+.param RPRE=15
+.param ISTBY=2m
+.param CBUS=9.17m
+.param RLEAK=10k
+.param TK=4
+* TPOFF = pre-charge transistor off, TOPEN = K201 opens after the E-stop
+.param TPOFF=4
+.param TOPEN=5.012
+.param TSTOP=6
+Vbat  b   0    {VB}
+Rsrc  b   fus  {RSRC}
+Rrec  fus 0    {VB/ISTBY}
+Spc   fus x    pc 0 contact
+Rpre  x   a1   {RPRE}
+Vpc   pc  0    PWL(0 0 1m 1 {TPOFF} 1 {TPOFF+1m} 0)
+S1    a1  bus  k1 0 contact
+Vk1   k1  0    PWL(0 0 {TK+2m} 0 {TK+3m} 1 {TOPEN} 1 {TOPEN+10u} 0)
+Cbus  bus 0    {CBUS}
+Rleak bus 0    {RLEAK}
+.model contact sw(vt=0.5 vh=0 ron=10u roff=1e9)
+.tran 2m {TSTOP} 0 2m
+.end

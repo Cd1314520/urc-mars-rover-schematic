@@ -1,0 +1,47 @@
+no,check,limit,key_number,result
+1a,Contactor closed directly onto the empty bus,<= 4 A,795-960 A peak,FAIL
+1b,"Pre-charge resistor, bus loads off",<= 4 A and >= 80 % of battery in 4 s,"1.68 A peak, 99 % in 0.66-1.34 s",PASS
+1c,"Pre-charge resistor, converters start early",>= 80 % of battery in 4 s,"stops at 66 %, then 335 A inrush",FAIL
+2a,Main fuse JJN-80 at F201,<= 20 kA,2.52-6.30 kA,PASS
+2b,MINI 297 blade fuses on the 24 V bus,<= 1 kA,1.74-2.96 kA,FAIL
+2c,KLKD branch fuses at the PDP (change),<= 10 kA,1.74-2.96 kA,PASS
+2d,KLKD003 (F217) at the REC tap next to F201 (change),<= 10 kA,2.52-6.30 kA,PASS
+3-0,"PDP sheet exactly as drawn, normal run",bus >= 16.8 V,bus reaches 0.0 V,FAIL
+3-1,"PDP sheet exactly as drawn, E-stop pressed",0 A from battery,"2 mA still flows, bus 0.0 V",FAIL
+3a,E-stop cuts the coil only (main path corrected),0 A from battery,"2 mA driving, 96 mA in pre-charge",FAIL
+3b,Pre-charge path also cut (change),0 A from battery,"disconnected, below 1 uA",PASS
+3c,"As 3b, one contactor welded",0 A from battery,40.7 A still flows,FAIL
+3d,"Two contactors in series, one welded (change)",0 A from battery,"disconnected, below 1 uA",PASS
+4a,"Braking, battery connected",< 30 V,25.6 V,PASS
+4b,"Braking from 2.67 m/s after E-stop, no chopper",< 30 V,167 V calculated,FAIL
+4c,"As 4b, 4.7 ohm chopper",< 30 V,49.0 V,FAIL
+4d,"As 4b, 0.68 ohm chopper, still on at 30 V",< 30 V,30.6 V in the worst corner,FAIL
+4e,"As 4b, 1.0 ohm chopper, on at 27 V (change)",< 30 V,29.1 V in the worst corner,PASS
+4f,"As 4b, 4.7 ohm, on at 27 V, braking takes 3.0 s (change)",< 30 V,28.0 V in the worst corner,PASS
+4g,"As 4b, speed limited to 0.3 m/s, no chopper",< 30 V,29.6-32.3 V for 30-70 kg,FAIL
+5a,DTP 4 connector at the 30 A stall estimate,<= 20 A (80 %),30 A = 120 % of rating,FAIL
+5b,"DTHD size 8 connector, whole sweep (change)",<= 48 A (80 %),40 A = 67 % of rating,PASS
+5c,"30 A branch fuse, both motors at rated current",<= 80 %,13.4 A = 45 %,PASS
+5d,Voltage drop PDP to motor at 30 A stall,<= 5 % (own limit),5.2 %,FAIL
+5e,"As 5d, 12 AWG motor lead (change)",<= 5 % (own limit),3.6 %,PASS
+6a,"Six motors start, all loads on, full battery (25.2 V)",bus >= 18 V,21.7 V lowest,PASS
+6b,"Six motors start, all loads on, low battery (19.8 V)",bus >= 18 V,17.0-18.7 V,FAIL
+6c,"As 6b, 15 A per motor, Science 24 V off (change)",bus >= 18 V,18.02 V lowest,PASS
+6d,"As 6b, 14 A per motor, Science 24 V on (change)",bus >= 18 V,18.04 V lowest,PASS
+6e,Jetson jack straight on a full battery,<= 20 V,25.2 V,FAIL
+6f,Jetson jack on the 19 V converter (change),"<= 20 V, <= 3.5 A","19.76 V, 2.84 A",PASS
+6g,"DFR1015, 12 V rail with Jetson (drawn)",<= 80 % of rating,13.08 A = 436 %,FAIL
+6h,"RSD-150B-12, 12 V rail, 1.6 A of fans",<= 80 % of rating,10.18 A = 81.4 %,FAIL
+6i,"RSD-150B-12, 12 V rail, fans at most 1.4 A (change)",<= 80 % of rating,9.98 A = 79.8 %,PASS
+6j,"PST-DC/2419-5, 19 V Jetson (change)",<= 80 % of rating,2.84 A = 56.8 %,PASS
+6k,"D36V28F5, 5 V rail, typical at 25.2 V input (proposed)",<= 80 % of rating,2.90 A = 80.6 %,FAIL
+6l,"RSD-30G-5, 5 V rail (change)",<= 80 % of rating,2.90 A = 48.3 %,PASS
+7a,"Chopper circuit: turn-on voltage, all tolerances",26.5-27.5 V,26.66-27.40 V,PASS
+7b,"Turn-off voltage, lowest corner, against a full battery",> 25.2 V,25.61 V,PASS
+7c,Comparator stuck on while the supply is too low,gate < 1 V,"0.00 V, starts at 8.9 V supply",PASS
+7d,"Braking from 2.67 m/s after E-stop, chopper circuit",< 30 V,29.3 V in the worst corner,PASS
+7e,"MOSFET junction after one stop, no heat sink",<= 150 degC,65 degC at 60 degC air,PASS
+7f,"Resistor NH250 (R202), one stop","<= 1250 W, <= 6250 J","794 W, 250 J",PASS
+7g,Fuse KLKD012 (F218) must hold one stop,<= 80 % of melting current,72 %,PASS
+7h,"Fault: MOSFET shorted, F218 must open before R202 burns","<= 1250 W, <= 6250 J","26 A, 1.8 s; 18 A, 13 s",PASS
+7i,Fault: MOSFET or F218 open,< 30 V,211 V calculated,FAIL

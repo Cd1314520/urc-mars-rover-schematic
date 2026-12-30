@@ -1,0 +1,111 @@
+* Sim 7: the brake chopper circuit of sheet PDP_Protection on the same bus and braking model as sim 4
+* All parts are simple behavioural models with datasheet numbers. No vendor model is used.
+.param VB=25.2
+.param VBAT=25.2
+.param RBATT=1e9
+.param CBUS=9.17m
+.param MASS=50
+.param KE=8.9888
+.param V0=2.67
+.param IB=29.704
+.param RM6=0.13333
+.param TSTOP=0.65
+* bench supply for the threshold test, not connected when RSRC=1e9
+.param RSRC=1e9
+.param VHOLD=25.2
+.param VTOP=28.5
+* F218 and its wires
+.param RFEED=14.3m
+.param LFEED=1u
+* R202, D208, C208
+.param RCHOP=1
+.param LCHOP=5u
+.param CLOC=100u
+.param ESRL=0.1
+* supply, reference, divider, comparator
+.param RSUP=1500
+.param VZ=12
+.param CVCC=10u
+.param VCC0=12
+.param VREF=2.5
+.param RTOPA=10000
+.param RTOPB=11500
+.param RBOT=2210
+.param RHYS=249000
+.param CFILT=10n
+.param VIO=0
+.param RPULL=4700
+* driver UVLO, MOSFET on-resistance, fault switches (series = open MOSFET, parallel = shorted MOSFET)
+.param UVON=8.9
+.param UVOFF=8.2
+.param RDS=9m
+.param RSER=1u
+.param RPAR=1e9
+* rover and bus, same as sim 4
+Cm    e   0    {MASS/(KE*KE)} ic={KE*V0}
+Bbr   e   0    I={IB}*(1-exp(-max(V(e),0)/0.05))
+Bbus  0   bus  I=max(0,V(e)*{IB}-{IB}*{IB}*{RM6})/max(V(bus),5)
+Cbus  bus 0    {CBUS} ic={VB}
+Vbat  b   0    {VBAT}
+Rbatt b   bus  {RBATT}
+Vsrc  s   0    pwl(0 0 20m {VHOLD} 40m {VHOLD} 140m {VTOP} 240m {VHOLD})
+Rsrc  s   bus  {RSRC}
+* power path: bus - F218 - BUS+ (bp) - R202 - SW - Q202 - GND
+Rfeed bus f1   {RFEED}
+Lfeed f1  bp   {LFEED} ic=0
+Cloc  bp  c1   {CLOC} ic={VB}
+Resrl c1  0    {ESRL}
+Rchop bp  r1   {RCHOP}
+Lchop r1  sw   {LCHOP} ic=0
+Dfw   sw  bp   dfw
+* snubber R218, C212
+Rsnb  sw  sn   22
+Csnb  sn  0    2.2n ic={VB}
+Vq    sw  q    0
+Rser  q   d    {RSER}
+Rpar  q   0    {RPAR}
+M1    d   g    0   nfet
+.model nfet vdmos(nchan vto=3 kp=170 rd={RDS-0.84m} rs=0.01m cgs=9.3n cgdmax=3n cgdmin=0.25n cjo=0.7n is=1p rb=3m)
+.model dfw d(is=1u n=1.1 rs=8m cjo=600p)
+* 12 V supply from BUS+ : R209, D207, C209. 1.2 mA = comparator and driver
+Rsup  bp  vcc  {RSUP}
+Dz    0   vcc  dz
+.model dz d(bv={VZ} ibv=5m n=1 rs=9)
+Cvcc  vcc 0    {CVCC} ic={VCC0}
+Biq   vcc 0    I=1.2m*min(max(V(vcc),0)/2,1)
+* reference: 10 k from the supply, clamps at VREF
+Rref  vcc ref  10k
+Bref  ref 0    I=max(0,V(ref)-{VREF})/0.3
+Cref  ref 0    20p
+* divider. C211 sits in the middle of the upper resistor, so the hysteresis at p acts at once
+Rtopa bp  m    {RTOPA}
+Rtopb m   p    {RTOPB}
+Rbot  p   0    {RBOT}
+Cfilt m   0    {CFILT} ic={VB*(RTOPB+RBOT)/(RTOPA+RTOPB+RBOT)}
+Rhys  o   p    {RHYS}
+* open-collector comparator with 1.3 us delay, pull-up R215, driver input 230 k
+Bcmp  c0  0    V=0.5+0.5*tanh((V(ref)-V(p)-{VIO})*5000)
+Rdel  c0  cd   1k
+Cdel  cd  0    1.9n
+Socl  o   0    cd 0 ocl
+.model ocl sw(vt=0.5 vh=0.1 ron=40 roff=1e9)
+Rpull vcc o    {RPULL}
+Rin   o   0    230k
+Cin   o   0    20p
+* driver: ON only if the input is high AND the supply is above UVLO
+Vone  one 0    1
+Ruv   one uvn  1k
+Suv   uvn 0    vcc 0 uv
+.model uv sw(vt={(UVON+UVOFF)/2} vh={(UVON-UVOFF)/2} ron=1 roff=1e9)
+Rlo   one inn  1k
+Sin   inn 0    o 0 inth
+.model inth sw(vt=1.5 vh=0.5 ron=1 roff=1e9)
+Bdrv  dr  0    V=V(vcc)*(1-min(1,V(uvn)))*(1-min(1,V(inn)))
+Rdrv  dr  dr2  1
+Cdrv  dr2 0    20n
+* R216 and OUTH while it charges, R217 and OUTL while it discharges
+Bgate 0   g    I=(V(dr2)-V(g))*(V(dr2)>V(g) ? 1/15 : 1/6)
+Rgs   g   0    10k
+.options method=gear reltol=3e-3 abstol=1e-6 vntol=1e-4 chgtol=1e-10 trtol=7
+.tran 20u {TSTOP} 0 20u uic
+.end

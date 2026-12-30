@@ -1,0 +1,39 @@
+* Sim 6: six motors start from standstill while the converters and the arm run
+.param VOC=19.8
+.param RBAT=10m
+.param RWIRE=4.512m
+.param RMOT=0.8
+.param R12=5.381m
+.param R14=32.087m
+.param IRAMP=0
+.param IRUN=6.7
+* TSTART = locked-rotor time, TRAMP = length of the limited start
+.param TSTART=0.2
+.param TRAMP=0.5
+* TRUN = time when the running current takes over
+.param TRUN=0.3
+.param IARM=20
+* ISCI = optional Science 24 V branch
+.param ISCI=4.8
+.param PCONV=225.9
+.param CBUS=9.17m
+Vbat  b   0    {VOC}
+Rbat  b   n1   {RBAT}
+Rwire n1  bus  {RWIRE}
+Cbus  bus 0    {CBUS}
+Iarm  bus 0    {IARM}
+Isci  bus 0    {ISCI}
+Bconv bus 0    I={PCONV}/max(V(bus),5)
+* locked rotors for TSTART (three branches of two motors in parallel); RMOT = 1e9 means not used
+Sst   bus s1   st 0 contact
+Rstart s1 0    {(RMOT+R14)/6+R12/3}
+Vst   st  0    PULSE(0 1 0.1 10u 10u {TSTART} 10)
+* limited start: battery current IRAMP per motor for TRAMP
+Vr    r   0    PULSE(0 1 0.1 10m 10m {TRAMP} 10)
+Brmp  bus 0    I=6*{IRAMP}*V(r)
+* running current afterwards
+Vrun  rn  0    PULSE(0 1 {TRUN} 1m 1m 10 20)
+Brun  bus 0    I=6*{IRUN}*V(rn)
+.model contact sw(vt=0.5 vh=0 ron=1u roff=1e9)
+.tran 0.2m {TRUN+0.5} 0 0.2m
+.end

@@ -6,8 +6,8 @@ The rule was **copy the circuit, don't fix it**. Teammates' design errors are st
 
 Sources (read-only snapshots):
 
-- `T` = `_drive_snapshot/team_repo_readonly/2027_URC_PowerDist_Schematics` (team GitHub `Paul-ECE/2027-UH-URC-Power`, shallow clone at commit `3512f8c`, 2026-11-13)
-- `D` = `_drive_snapshot/2026-11-30/_2.2.3.2_Power_Architecture` (team Google Drive, downloaded 2026-11-30)
+- `T` = `2027_URC_PowerDist_Schematics` (team GitHub `Paul-ECE/2027-UH-URC-Power`, shallow clone at commit `3512f8c`, 2026-11-13)
+- `D` = `_2.2.3.2_Power_Architecture` (team Google Drive, downloaded 2026-11-30)
 
 ## Acceptance results
 
@@ -16,7 +16,7 @@ Sources (read-only snapshots):
 | Loads as a child of `URC2027_Integration.kicad_sch` (kicad-cli 10.0.6 ERC) | yes, no parse or missing-symbol errors | yes | yes |
 | ERC on the whole project: errors / warnings on this sheet | 7 / 30 | 0 / 68 | 1 / 2 |
 | Netlist: source vs copy | **MATCH**: 22 parts, 31 nets, 60 pin-nodes | **MATCH**: 14 parts, 14 nets, 33 pin-nodes (see note) | 12 parts, 20 nets; every connection checked against the PNG |
-| PDF | `exports/PDP_2026-11-30.pdf` | `exports/Sci_Package_2026-11-30.pdf` | `exports/Wheel_Encoders_2026-11-30.pdf` |
+| PDF | `exports/PDP_2026-12-30.pdf` | `exports/Sci_Package_2026-12-30.pdf` | `exports/Wheel_Encoders_2026-12-30.pdf` |
 
 Whole project: 132 ERC messages (8 errors, 124 warnings). The untouched sheets have the same 24 `isolated_pin_label` warnings as before this work (Compute_Logic labels that wait for other sheets).
 
@@ -29,7 +29,7 @@ All three PDFs were rendered and checked by eye for overlapping text. The only o
 ## 1. PDP (page 2)
 
 - **Source:** `T/PDP.kicad_sch`. Last commit on 2026-11-13 by Paul-ECE ("Removed PDP_Drivetrain.sch after merge with PDP.sch"). Inside the file, the symbol instances belong to project `PDP_Drivetrain`.
-- **Author guess:** Bryan (PDP owner). The Drive PDF's author field is "Brad Lu", which is probably a Windows account name. The symbol library path is `C:/Users/Black/...`.
+- **Author guess:** Bryan (PDP owner). To be confirmed by Bryan.
 - **Compared with `D/.../_2.2.3.2.6.2_Power Distribution Schematic/PDP_V1.pdf`:** that file was printed 2026-11-10 16:31 with Microsoft Print to PDF from KiCad 10.0.5, file `PDP_Drivetrain.kicad_sch`. The team-repo `PDP.kicad_sch` from 2026-11-13 is **newer**. I compared the two drawings by eye and found **no circuit differences**: same parts (BT1, F1–F13, U1, U2, U4–U7, D1, C1), same values, same labels (including the `5A_MAIN` typo) and the same wiring. The only differences are presentation: the file name (`PDP_Drivetrain` → `PDP`), the KiCad version (10.0.5 → 10.0.6), and the PDF is black and white so the coloured group boxes do not show. Neither version has a title block.
 
 **Changes made (everything else is byte-for-byte Bryan's file):**
@@ -83,7 +83,7 @@ All three PDFs were rendered and checked by eye for overlapping text. The only o
 3. Re-annotated to the 7xx scheme: J1–J5 → J701–J705, F1 → F701, U1 → U701, U2 → U702, TP1–TP6 → TP701–TP706.
 4. Added 3 red `REVIEW:` notes.
 
-**Netlist note:** every Science symbol is `on_board no`, so a raw netlist has 0 components on both sides. To compare them, I set `on_board yes` on temporary copies of the source and of our copy (scratch only, not in the repo). Result: 14 parts, 14 nets, 33 pin-nodes, MATCH.
+**Netlist note:** every Science symbol is `on_board no`, so a raw netlist has 0 components on both sides. To compare them, I set `on_board yes` on temporary copies of the source and of our copy (not in the repo). Result: 14 parts, 14 nets, 33 pin-nodes, MATCH.
 
 **REVIEW problems (each has a note on the sheet):**
 
@@ -128,7 +128,7 @@ ERC (0 errors / 68 warnings, the same as the source on its own): 47 off-grid end
 
 The resulting netlist was checked against this table pin by pin.
 
-Pin numbers of R801–R806 and C801 (fix round 1, 2026-11-30): the first version had pin 1 and pin 2 of these seven parts the wrong way round compared with Wheel_Encoder_PCB.png. On the PCB, each 10K resistor has pad 1 on the encoder signal and pad 2 on VCC, and C801 has pad 1 on GND and pad 2 on VCC. The seven symbols were rotated 180° in place (same position, same wires), so pin 1 and pin 2 now match the PCB pads. The parts are not polarized, so the circuit does the same thing; only the pin numbers changed.
+Pin numbers of R801–R806 and C801 (corrected 2026-11-30): the first version had pin 1 and pin 2 of these seven parts the wrong way round compared with Wheel_Encoder_PCB.png. On the PCB, each 10K resistor has pad 1 on the encoder signal and pad 2 on VCC, and C801 has pad 1 on GND and pad 2 on VCC. The seven symbols were rotated 180° in place (same position, same wires), so pin 1 and pin 2 now match the PCB pads. The parts are not polarized, so the circuit does the same thing; only the pin numbers changed.
 
 U801 pin numbers (DIR = 1, A1–A8 = 2–9, GND = 10, B8–B1 = 11–18, OE# = 19, VCC = 20) come from the SCH image. The KiCad `SN74LVC245APW` symbol uses the same numbers.
 
@@ -138,7 +138,7 @@ AMT10 facts used in the notes: datasheet p.1 (VDD 3.6–5.5 V, 5 V typical, 6 mA
 
 1. **U801 has one supply (VCC), and DIR = VCC.** That makes it an A→B buffer, not a level shifter. The AMT10 needs VDD ≥ 3.6 V (p.1), so VCC is at least 3.6 V and the outputs on U802 are at VCC, not 3.3 V. Compute_Logic expects `ENCx_A/B_3V3`, and the Teensy 4.1 is a 3.3 V part.
 2. **The board has 3 channels × 2 signals, but the rover has 6 wheel motors** (Compute_Logic has ENC1–ENC6). The AMT10 index output X is not wired.
-3. **The supply ranges of the AMT10 and U801 barely meet** (added in fix round 1). The AMT10 needs VDD 3.6–5.5 V (CUI AMT10 datasheet p.1). The SN74LVC245A recommended VCC is 1.65–3.6 V (TI datasheet sec 7.3, https://www.ti.com/lit/ds/symlink/sn74lvc245a.pdf#page=5). Both run from the same VCC net, so the only voltage that suits both is exactly 3.6 V, with no room for supply tolerance. At 5 V (the AMT10 typical value) U801 would be above its recommended range. The VCC value, or a split supply / real level shifter, is TBD for the board owner. This problem is in the source PNG.
+3. **The supply ranges of the AMT10 and U801 barely meet** (added later). The AMT10 needs VDD 3.6–5.5 V (CUI AMT10 datasheet p.1). The SN74LVC245A recommended VCC is 1.65–3.6 V (TI datasheet sec 7.3, https://www.ti.com/lit/ds/symlink/sn74lvc245a.pdf#page=5). Both run from the same VCC net, so the only voltage that suits both is exactly 3.6 V, with no room for supply tolerance. At 5 V (the AMT10 typical value) U801 would be above its recommended range. The VCC value, or a split supply / real level shifter, is TBD for the board owner. This problem is in the source PNG.
 
 **ERC on this sheet:** 1 error and 2 warnings.
 
@@ -158,4 +158,3 @@ AMT10 facts used in the notes: datasheet p.1 (VDD 3.6–5.5 V, 5 V typical, 6 mA
 - PDP and Sci: a script copied the source text and changed only the Reference values and instance blocks, then appended the notes.
 - Wheel_Encoders: a script generated the sheet from the PNG reading, with the symbols embedded from the KiCad 10.0.6 libraries.
 - Checks: `kicad-cli sch erc`, `kicad-cli sch export netlist --format kicadsexpr` and `kicad-cli sch export pdf --pages <n>` on `URC2027_Integration.kicad_sch`.
-- All scratch work stayed outside the repo.

@@ -1,0 +1,34 @@
+* Sim 1b: REC pre-charge resistor fills the bus, then K201 closes
+.param VB=25.2
+.param RBAT=4m
+.param RWIRE=4.512m
+.param LLOOP=1u
+.param ESR=10m
+.param CBUS=9.17m
+.param RLEAK=10k
+.param RPRE=15
+.param TDELAY=4
+.param PCONV=0
+.param VUV=16.8
+Vbat  b   0    {VB}
+Rbat  b   n1   {RBAT}
+Rwire n1  n2   {RWIRE}
+Lloop n2  n3   {LLOOP}
+* damping resistor, only there to help the solver when a switch opens
+Rdamp n2  n3   10
+* pre-charge path: on from t=0 until the REC timer ends
+Spre  n3  x    p 0 contact
+Rpre  x   bus  {RPRE}
+Vp    p   0    PWL(0 0 1u 1 {TDELAY} 1 {TDELAY+1u} 0)
+* K201 main contact closes when the timer ends
+S1    n3  bus  k 0 contact
+Vk    k   0    PWL(0 0 {TDELAY} 0 {TDELAY+1u} 1)
+Resr  bus c    {ESR}
+Cbus  c   0    {CBUS}
+* bus leakage
+Rleak bus 0    {RLEAK}
+* converters: constant power PCONV that starts around VUV
+Bconv bus 0    I={PCONV}/max(V(bus),1)/(1+exp(-(V(bus)-{VUV})/0.1))
+.model contact sw(vt=0.5 vh=0 ron=10u roff=1e9)
+.tran 1m {TDELAY+5m} 0 1m
+.end

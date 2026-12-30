@@ -1,0 +1,14 @@
+* Sim 5: one drive branch, PDP -> 12 AWG -> MDDS30 -> 14 AWG -> motor
+.param VB=22.2
+.param R12=5.381m
+.param R14=32.087m
+.param I2=6.7
+Vbus  bus 0    {VB}
+Rfeed bus drv  {R12}
+* driver at 100 % duty: the motor lead sees the driver input
+Rlead drv mot  {R14}
+* swept motor and the second motor of the same driver
+Imot  mot 0    5
+Imot2 drv 0    {I2}
+.dc Imot 5 40 1
+.end

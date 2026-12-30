@@ -1,0 +1,15 @@
+case,bus_before_V,bus_V_0.1s_after,battery_A_0.1s_after,time_to_below_5V_s,largest_battery_A_later
+"a0 exactly as drawn, not pressed",0.000136523,,0.00200002,,
+"a0 exactly as drawn, pressed after start",0.000132681,0.000132691,0.00200001,0,0.00200001
+"a0 exactly as drawn, pressed during pre-charge (0.3 s)",0.000126409,0.000126547,0.00200002,0,0.00200002
+"a0 exactly as drawn, pre-charge transistor failed ON, pressed after start",25.1444,25.1219,0.002,more than 3,0.002
+"a coil cut only, pressed while driving",24.8525,16.1795,0.00200003,nan,0.00200003
+"a coil cut only, pressed during pre-charge (0.3 s)",22.2961,23.7879,0.0960847,nan,0.136106
+"a coil cut only, pre-charge transistor failed ON",24.8525,16.5808,0.576283,nan,0.576283
+"a coil cut only, button released 3 s later",24.8525,16.1795,0.00200003,nan,1126.87
+"b pre-charge path also cut, motors stopped",24.8525,15.8514,4.38971e-08,105.761,7.18205e-08
+"b pre-charge path also cut, motors keep drawing",24.8525,1.33509e-05,7.55999e-08,0.023184,7.55999e-08
+"b pre-charge path also cut, pressed during pre-charge (0.3 s)",22.2962,22.2735,8.80612e-09,nan,3.67099e-08
+"b with a 470 ohm bleed resistor, motors stopped",24.8521,15.6038,4.43921e-08,4.78761,7.55258e-08
+"c as b, K201 welded, motors keep drawing",24.8527,24.8524,40.7462,nan,40.7462
+"d two contactors in series, K201 welded",24.8525,1.33509e-05,7.59637e-08,0.023184,7.59637e-08

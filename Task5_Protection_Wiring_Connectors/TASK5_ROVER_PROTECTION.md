@@ -1,6 +1,16 @@
 # Task 5: Rover Protection, Wiring and Connectors (whole rover, board-to-board)
 
-Power Task 5 ("Protection, wiring, and connector selection", Tyler) applied to the **whole 2027 rover**. Status: **draft, 2026-11-30**, for review by Tyler, Bryan and the subsystem owners. Nothing in KiCad has been changed; section 13 lists the changes to make.
+Power Task 5 ("Protection, wiring, and connector selection", Tyler) applied to the **whole 2027 rover**. Status: **draft, 2026-11-30**, for review by Tyler, Bryan and the subsystem owners. Section 13 lists the KiCad changes; the PDP items were drawn on 2026-12-30.
+
+**Change 2026-12-30.** The PDP protection is now drawn (sheets `PDP` and `PDP_Protection`), with the values that pass in the simulation report. Values in this document that differed were updated in sections 2, 4, 7.1, 7.2, 7.5 and 7.9. Where sections 2.1, 2.2, 3, 4.1, 6.2, 7.8, 9 and 13 still describe options or old values, these decisions replace them:
+- E-stop: 2 NC button, second contactor K202 in series, REC feed through F217 and NC2 (2.1 option 2).
+- Jetson: own 19 V converter PST-DC/2419-5 (2.2 option 1). 12 V: RSD-150B-12. 5 V: RSD-30G-5. All three start only after both contactors have closed (relay K203, fed through its own fuse F220 15 A).
+- 24 V fuses: Littelfuse KLKD (4.1 option 2), at least 10 kA DC. The rating of the fuse in its block is not confirmed. JJN-2, JJN-3 and JJN-10 have no DC rating, so 4.1 option 1 is not valid for them.
+- Brake chopper: on at **27 V**, **1.0 ohm**, 31 A for a moment, 250 J per stop (replaces 30 V and 4.7 ohm in 9.2). Bleed resistor 470 ohm.
+- Contact ratings: W1 Micro-Fit 2x3 **6.5 A** (not 8.5 A), so one open +12 V contact puts 101 % on the other. J215 Mini-Fit Jr. 2x2 with 16 AWG brass **8 A** (not 9 A), F212 6 A.
+- J603 is JST PH 4, and the CAN ground is its own net `CAN_GND`.
+
+Every change with its reason: `Integration/PDP_PROTECTION_NOTES.md`.
 
 **What changed from Task 4:** the old harness was drawn component-to-component. Here every wire is a **cable between two board connectors** (PCB connector -> harness -> PCB connector). Each board connector has an ID, each cable a W number (continuing Chris's W1-W15), and every bay-wall pass-through is an in-line sealed connector named `X<cable number>`.
 
@@ -38,7 +48,7 @@ Power Task 5 ("Protection, wiring, and connector selection", Tyler) applied to t
 | 5 V converter input | 0.39 | 0.81 | TBD | 1.57 A x 5 V = 7.85 W nom; 2.9 A x 5 V = 14.5 W bound; / 0.9 / V |
 | **Total** | **36.4 A** | **59.8 A** | **209.6 A** for < 0.2 s (180 + 20 + 8.81 + 0.81), before converter inrush | |
 
-All later sections use this one set (12 V = Comms-doc 6.58 A [S2]; 5 V = Comms 1.48 A + hub, bounded by F209). The Critic's check value **180 + 20 + 7.06 + 0.89 = 207.95 A** used the older Task 4 converter rows (Comms 12 V 3.99 A, Comms 5 V 2.675 A); with the Comms-doc numbers it becomes 209.6 A. Both are EST and both exclude converter inrush, fans and the optional arm servos (TBD).
+All later sections use this one set (12 V = Comms-doc 6.58 A [S2]; 5 V = Comms 1.48 A + hub, bounded by F209). An earlier check value **180 + 20 + 7.06 + 0.89 = 207.95 A** used the older Task 4 converter rows (Comms 12 V 3.99 A, Comms 5 V 2.675 A); with the Comms-doc numbers it becomes 209.6 A. Both are EST and both exclude converter inrush, fans and the optional arm servos (TBD).
 
 Cross-check: Toka's Power Rail Table gives 7.6-12.0 A nominal and 32.5 A peak for the 24 V bus [S5], and the battery report uses 350 W average (15.8 A) and 642.8 W listed peak [S6]. The 350 W figure is a placeholder that already allows for unlisted loads; the 642.8 W peak list is the one that omits the arm and science. Our 36.4 A is an "everything running" value, not an average; it does not change the battery sizing.
 
@@ -69,7 +79,8 @@ Steering: there is **no steering actuator** in the drivetrain component list [S5
 flowchart LR
   BAT["BT201 Battery 6S 30Ah<br/>AS150U-F"] -- "W16 8AWG" --> F201["F201 Class T 80A<br/>(battery bay)"]
   F201 -- "W17 8AWG" --> K201["K201 EV200 contactor<br/>+ U204 REC pre-charge"]
-  K201 -- "W18 8AWG" --> PDP["PDP board<br/>J201-J220"]
+  K201 -- "W58 8AWG" --> K202["K202 EV200 contactor"]
+  K202 -- "W18 8AWG" --> PDP["PDP board<br/>J201-J220"]
   BAT -- "W16 neg 8AWG" --> PDP
   ESTOP["E-stop panel J250"] -- "W19 DT-6" --- PDP
   PDP -- "W20 Mini-Fit Jr 2x2 coil+aux" --- K201
@@ -102,38 +113,38 @@ flowchart LR
 
 | # | Branch | Voltage | Nominal Current | Peak Current | Fuse/Protection | Wire Gauge | Connector | E-stop Affected? |
 |---|---|---|---|---|---|---|---|---|
-| 1 | **Main battery output** (BT201 -> F201 -> K201 -> PDP J201) | 22.2 V nom, 25.2 V max | 36.4 A EST | 59.8 A sustained; 209.6 A < 0.2 s startup EST (0.1) | **F201 Class T 80 A, 160 V DC, 20 kA AIC** (Bussmann JJN-80 [S12]), holder Mersen 31001T; anti-spark AS150U; REC pre-charge; bus TVS | 8 AWG pair | AS150U (pack) -> **box lugs** on the F201 holder (Mersen 31001T [S13]) -> ring lugs on the K201 studs -> Powerpole PP75 2-pole at PDP J201 | Yes (contactor opens). F201 itself is upstream and always live while the pack is plugged in |
-| 2 | **Drive branch 1** (PDP J211 -> MDDS30 #1, M1 LF + M2 RF) | 24 V | 10.0 A EST | 13.4 A sustained; 60 A startup/stall EST (driver allows 2 x 80 A <= 1 s [S8]) | **F203 30 A MINI 297** + MDDS30 current limit; SMBJ28A + 100 uF at driver input | 12 AWG | PP45 2-pole at PDP -> MDDS30 screw terminal J411 | Yes |
-| 3 | **Drive branch 2** (J212 -> MDDS30 #2, M3 LM + M4 RM) | 24 V | 10.0 A EST | as row 2 | **F204 30 A MINI 297**, same as row 2 | 12 AWG | PP45 -> J421 | Yes |
-| 4 | **Drive branch 3** (J213 -> MDDS30 #3, M5 LR + M6 RR) | 24 V | 10.0 A EST | as row 2 | **F205 30 A MINI 297**, same as row 2 | 12 AWG | PP45 -> J431 | Yes |
+| 1 | **Main battery output** (BT201 -> F201 -> K201 -> K202 -> PDP J201) | 22.2 V nom, 25.2 V max | 36.4 A EST | 59.8 A sustained; 209.6 A < 0.2 s startup EST (0.1) | **F201 Class T 80 A, 160 V DC, 20 kA AIC** (Bussmann JJN-80 [S12]), holder Mersen 31001T; anti-spark AS150U; REC pre-charge; bus TVS | 8 AWG pair | AS150U (pack) -> **box lugs** on the F201 holder (Mersen 31001T [S13]) -> ring lugs on the K201 studs -> Powerpole PP75 2-pole at PDP J201 | Yes (contactor opens). F201 itself is upstream and always live while the pack is plugged in |
+| 2 | **Drive branch 1** (PDP J211 -> MDDS30 #1, M1 LF + M2 RF) | 24 V | 10.0 A EST | 13.4 A sustained; 60 A startup/stall EST (driver allows 2 x 80 A <= 1 s [S8]) | **F203 30 A KLKD030.T** + MDDS30 current limit; SMBJ28A + 100 uF at driver input | 12 AWG | PP45 2-pole at PDP -> MDDS30 screw terminal J411 | Yes |
+| 3 | **Drive branch 2** (J212 -> MDDS30 #2, M3 LM + M4 RM) | 24 V | 10.0 A EST | as row 2 | **F204 30 A KLKD030.T**, same as row 2 | 12 AWG | PP45 -> J421 | Yes |
+| 4 | **Drive branch 3** (J213 -> MDDS30 #3, M5 LR + M6 RR) | 24 V | 10.0 A EST | as row 2 | **F205 30 A KLKD030.T**, same as row 2 | 12 AWG | PP45 -> J431 | Yes |
 | 5 | Driver -> motor, each of 6 (J4n2 / J4n3 -> M1-M6) | 24 V PWM, 18 kHz [S8] | 5.0 A EST | 6.7 A rated EST; stall 30 A EST (TBD); driver limit 80 A <= 1 s, 30 A cont [S8] | No fuse (a fuse in an H-bridge output is not practical); MDDS30 current limit / OC; upstream F203-F205; SMBJ28CA across each motor (Krishna [S5]) | 14 AWG pair, routed as a pair (not in a >= 3-conductor bundle) | Screw terminal at MDDS30 -> Deutsch **DTP 4-pin** at bay wall X25-X30: DTP06-4S plug (sockets) on the driver lead, DTP04-4P receptacle (pins) on the motor lead, pins 1-2 used, 3-4 sealed (6.2) | Yes |
 | 6 | **Steering** | N/A | N/A: no steering actuator in [S5] (skid steer) | N/A | Spare PDP fuse position F216 reserved (unpopulated) | N/A | N/A | N/A (would be Yes) |
-| 7 | **Jetson** (PDP J216 -> Jetson J320) | 12 V (U201) | 2.1-3.3 A [S7] | 4.5 A [S7] | **F207 7.5 A MINI 297** (Bryan's F12 5 A -> 7.5 A); 12 V rail TVS on PDP. **Not valid as drawn:** 4.5 A > the 3.5 A jack limit and > DFR1015 12 V output; proposed 19 V / 4 A F207, see **2.2 DECISION** | 18 AWG | **Micro-Fit 3.0 2x2** at PDP in both power options (2.2 / 6.2 C3, C11) -> 5.5 x 2.5 mm barrel, centre positive [S23] | Yes |
+| 7 | **Jetson** (PDP J216 -> Jetson J320) | 19 V (U203) | 2.08 A | 2.84 A (54 W) | **F207 4 A MINI 297** on the 19 V output; input fuse F219 6 A KLKD006.T | 18 AWG | **Micro-Fit 3.0 2x2** at PDP (6.2 C3, C11) -> 5.5 x 2.5 mm barrel, centre positive [S23] | Yes |
 | 8 | **MCU/logic** (PDP J218 -> Compute J304: Teensy, CAN transceiver, encoder 5 V) | 5 V (U202) | 0.2 A EST | 0.5 A EST | **F210 3 A MINI 297** (Bryan's F13); keyed Micro-Fit; P-FET reverse-polarity stage on Compute (TBD part) | 18 AWG | Micro-Fit 3.0 1x3 | Yes |
 | 9 | **Comms 12 V** (PDP J217 -> Comms J1) — from [S2] | 12 V | 0.65 A | 6.58 A with 12 V LiDAR | F208 10 A MINI (5 A if LiDAR fed from PDP) [S2] | 18 AWG | Micro-Fit 3.0 2x3 (pins 1-2) | Yes |
 | 10 | **Comms 5 V** (same cable W1) — from [S2] | 5 V | 1.37 A | 1.48 A + USB hub (TBD) | F209 3 A MINI [S2] | 18 AWG | Micro-Fit 2x3 (pin 3) | Yes |
 | 11 | **Sensors: LiDAR, GPS, IMU** (on Comms board) — from [S2] | 12 V / 5 V / 3.3 V | LiDAR TBD (model not chosen; 3.0 A is a worst-case plan value [S2]); GPS 0.021 A; IMU 0.65 mA | LiDAR 3.0 A; GPS 0.026 A | Comms F4 5 A (LiDAR), F7 2 A (GPS + IMU LDO) [S2] | 18 AWG (LiDAR), 22 AWG (GPS) | Micro-Fit 1x2 + Deutsch DT 2-pin at wall X12 (LiDAR); JST XH 1x5 (GPS) | Yes |
 | 12 | **Sensors: wheel encoders** (Compute J308/J309 -> encoder boards -> 6 x AMT103) | 5 V (encoders), 3.3 V (shifters) | 0.036 A (6 x 6 mA typ., output unloaded [S31]) | 0.05 A EST | Upstream F210 3 A **plus a PTC per connector on Compute** (hold ~0.1 A, part TBD) because 24-26 AWG encoder wire is far below 3 A | 24 AWG (harness), 26 AWG at GH (SSHL-002T-P0.2 accepts 30-26 AWG only [S39]) | JST XH 1x10 (Compute <-> encoder board); JST GH 4 at the encoder board inputs; DTM 4-pin at wall X40-X45 | Yes |
-| 13 | **Robotic arm** (PDP J214 -> Arm J601 -> 6 ODrive S1) | 24 V | 3 A EST | 10 A sustained, 20 A peak EST (motor TBD) | **F206 25 A MINI 297** at PDP; F601-F606 15 A MINI per ODrive on the arm board (moved from Bryan's F6-F11); low-side N-FET reverse-polarity; SMCJ28A; brake resistor per ODrive [S22] | 12 AWG (feed), 16 AWG (per ODrive) | Screw terminal at PDP J214 -> Deutsch DTP 2-pin at wall X34 (DTP06-2S PDP side / DTP04-2P arm side) -> screw terminal at J601 (6.2 C7) | Yes |
+| 13 | **Robotic arm** (PDP J214 -> Arm J601 -> 6 ODrive S1) | 24 V | 3 A EST | 10 A sustained, 20 A peak EST (motor TBD) | **F206 25 A KLKD025.T** at PDP; F601-F606 15 A MINI per ODrive on the arm board (moved from Bryan's F6-F11); low-side N-FET reverse-polarity; SMCJ28A; brake resistor per ODrive [S22] | 12 AWG (feed), 16 AWG (per ODrive) | Screw terminal at PDP J214 -> Deutsch DTP 2-pin at wall X34 (DTP06-2S PDP side / DTP04-2P arm side) -> screw terminal at J601 (6.2 C7) | Yes |
 | 14 | Arm 12 V servo supply (Feetech STS3215 in RoboArm tab [S5]) | 12 V | TBD | TBD | TBD: servo use not confirmed (Ricky's sheet uses ODrive only, [S3]) — reserve a 1x2 Micro-Fit position on PDP | TBD | TBD | Yes |
 | 15 | **Science 12 V** (PDP J219 -> Science J701) | 12 V | 1.0 A EST | 2.0 A EST (sensors TBD [S29]) | **F211 5 A MINI 297**; SMAJ15A + reverse-polarity on Science (Kaden's F1 "TBD" -> fill) | 18 AWG | Micro-Fit 1x2 -> Deutsch DT 2-pin at wall (X35) | Yes |
-| 16 | **Science 24 V actuator** (PDP J215 -> off-board science actuator driver U710, not the Science PCB; conditional [S29]) | 24 V | TBD (actuator not chosen) | must stay <= 8 A (80 % of fuse) | **F212 10 A MINI 297** (reserved) | 16 AWG | **Mini-Fit Jr. 2x2** at PDP J215 -> Deutsch **DT 3-pin** at wall X36 (pin 3 sealed); changed from PP45 / DTP 2 so it cannot mate with the arm feed (6.2 C2) | Yes |
-| 17 | **Aux 12 V rail** (U201 output on PDP; feeds rows 7, 9, 14, 15, 18) | 12 V | 4.95 A EST (3.3 + 0.65 + 1.0) | 13.08 A EST (4.5 + 6.58 + 2.0), fans not included (TBD) | U201 input fuse **F213 10 A MINI** (input 8.81 A = 88 % of 10 A: **over the 80 % rule**, see section 4); branch fuses; SMAJ15A on rail. **DFR1015 12 V = 3 / 3.5 A: too small** for 13.08 A peak; converter re-selection and moving the Jetson to 19 V: **2.2 DECISION** | PCB trace | On PDP | Yes |
-| 18 | Aux 12 V: cooling fans (PDP J220) | 12 V | TBD (fans not chosen, COOLING_PLAN) | TBD (fan start current needs the chosen fan's datasheet); must stay <= 1.6 A (80 % of F215) | **F215 2 A MINI 297** | 18 AWG | Micro-Fit 1x2 | Yes |
-| 19 | **Aux 5 V rail** (U202 output on PDP; feeds rows 8, 10) | 5 V | 1.57 A EST (1.37 + 0.2) | 2.9 A EST bound (Comms 2.4 A F209 limit + logic 0.5 A) | U202 input fuse **F214 3 A MINI**; branch fuses F209, F210; SMAJ5.0A on rail | PCB trace | On PDP | Yes |
+| 16 | **Science 24 V actuator** (PDP J215 -> off-board science actuator driver U710, not the Science PCB; conditional [S29]) | 24 V | TBD (actuator not chosen) | must stay <= 4.8 A (80 % of fuse) | **F212 6 A KLKD006.T** (reserved) | 16 AWG | **Mini-Fit Jr. 2x2** at PDP J215 -> Deutsch **DT 3-pin** at wall X36 (pin 3 sealed); changed from PP45 / DTP 2 so it cannot mate with the arm feed (6.2 C2) | Yes |
+| 17 | **Aux 12 V rail** (U201 output on PDP; feeds rows 9, 14, 15, 18) | 12 V | 1.65 A EST (0.65 + 1.0) | 9.98 A EST (6.58 + 2.0 + fans 1.4) | U201 = **RSD-150B-12** (12.5 A, 79.8 % loaded); input fuse **F213 10 A KLKD010.T**; branch fuses; SMAJ15A on rail | PCB trace | On PDP | Yes |
+| 18 | Aux 12 V: cooling fans (PDP J220) | 12 V | TBD (fans not chosen, COOLING_PLAN) | TBD (fan start current needs the chosen fan's datasheet); must stay <= 1.4 A (12 V converter at 80 %) | **F215 2 A MINI 297** | 18 AWG | Micro-Fit 1x2 | Yes |
+| 19 | **Aux 5 V rail** (U202 output on PDP; feeds rows 8, 10) | 5 V | 1.57 A EST (1.37 + 0.2) | 2.9 A EST bound (Comms 2.4 A F209 limit + logic 0.5 A) | U202 = **RSD-30G-5** (6 A); input fuse **F214 3 A KLKD003.T**; branch fuses F209, F210; SMAJ5.0A on rail | PCB trace | On PDP | Yes |
 | 20 | **Aux 3.3 V rails** (local only: Teensy on-board 3.3 V, Comms AP2112K, Science 5V->3V3, encoder shifters) | 3.3 V | TBD per board: IMU 0.65 mA [S2]; shifters and pull-ups not yet summed (measure at bring-up) | Teensy 3.3 V output 250 mA max [S3]; other regulator limits per their own datasheets (Comms [S2], Science TBD) | Regulator current limit + upstream fuse of the board | PCB trace (encoder: 24 AWG pin of W38/W39) | — | Yes |
-| 21 | **Contactor coil + E-stop loop** (REC -> J202 -> E-stop -> K201 coil) | 24 V (24V_FUSED) | coil hold current TBD (EV200HRANA 28 V coil, mechanical economizer: read the TE coil table) [S14] | coil pick-up current TBD [S14] | **F202 2 A MINI 297** (Bryan's F2); E-stop NC; coil suppression TBD per the TE data for the mechanical-economizer coil | 18 AWG | Deutsch DT 6-pin (E-stop panel J202/J250); **Mini-Fit Jr. 2x3** (contactor J203, 6.2 C4) | It **is** the E-stop circuit. Must drop to 0 A when pressed (see 2.1) |
-| 22 | REC pre-charge unit + start switch U7 (24V_FUSED / 24V_AUX) | 24 V | REC standby TBD | pre-charge current TBD (REC manual) | F201 (pre-charge path), F202 (24V_AUX) | 18 AWG | inside PDP assembly | **Today: No** (problem P1/P2) -> **Yes** after the 2-pole E-stop change |
+| 21 | **Contactor coil + E-stop loop** (REC -> J202 -> E-stop -> K201 coil) | 24 V (24V_FUSED) | coil hold current TBD (EV200HRANA 28 V coil, mechanical economizer: read the TE coil table) [S14] | coil pick-up current TBD [S14] | **F217 3 A KLKD003.T** (feeds the REC, which drives both coils; may be too small, coil current TBD); E-stop NC; coil suppression TBD per the TE data for the mechanical-economizer coil | 18 AWG | Deutsch DT 6-pin (E-stop panel J202/J250); **Mini-Fit Jr. 2x3** (contactor J203, 6.2 C4) | It **is** the E-stop circuit. Must drop to 0 A when pressed (see 2.1) |
+| 22 | REC pre-charge unit + start switch U7 (24V_FUSED / 24V_AUX) | 24 V | REC standby TBD | 1.68 A (15 ohm + NTC, 25.2 V) | F217 3 A KLKD003.T, cut by E-stop NC2 | 18 AWG | inside PDP assembly | Yes |
 
 ### 2.1 E-stop relationship (URC 2.a.v: "ceases all power draw from any and all batteries" [S30])
 
-**Status: not solved. DECISION (Chris/team).** Round B2 rewrite of review item B-2.
+**Status: not solved. DECISION (Chris/team).**
 
 **The problem in plain words.** The REC V3.1 pre-charge unit has three different battery-side terminals [REC manual, linked in the review]: `PACK+` (battery side of K201, feeds the pre-charge resistor), `SUPPLY+` (powers the REC electronics) and `SYSTEM+` (load side of K201, where the pre-charge current comes out and where the REC measures the bus). The pre-charge path `PACK+ -> resistor -> SYSTEM+` goes **around** K201. Bryan's sheet only breaks `SUPPLY+` and the coil. Nothing yet proves that the pre-charge path is off when the E-stop is pressed, and nothing handles a welded K201. Numbers that matter:
 - Pre-charge load: **8,970 uF** (9,170 uF EST with converter inputs) charged from 25.2 V; energy in the caps at 25.2 V = 0.5 x 0.00897 x 25.2^2 = **2.85 J**. REC resistor value and current: **TBD (REC manual)**.
 - REC taps are 18 AWG (14 A bundled, section 4) but sit behind F201 = 80 A: **F201 cannot protect them**. The fault current at the tap is the battery-side value, **2.5-6.3 kA EST** (3.2).
 - K201 = EV200: 500 A **carry**. The DC **break** rating at our current is **TBD** (TE table [S14]); "500 A" does not prove a safe break.
-- Coil-loop fuse F202 = 2 A; IDEC E-stop contact DC rating at 24 V: **TBD** (IDEC catalog linked in the review, not opened in B2).
+- Coil-loop fuse F202 = 2 A; IDEC E-stop contact DC rating at 24 V: **TBD** (IDEC catalog not opened).
 
 **Current path in each state (proposed wiring, items marked TBD need the REC manual check).**
 
@@ -154,7 +165,7 @@ flowchart LR
 
 **Recommendation:** Option 1 now (it fixes the pre-charge bypass and the unprotected 18 AWG taps), with the startup self-test "K_AUX must read open before the start button is accepted". Raise Option 2 with Bryan/Toka: it is the only option that keeps URC 2.a.v true after a weld. **DECISION (Chris/team):** Option 1 only, or 1 + 2. Bench test for any option: press E-stop, measure battery current with a clamp meter: must read 0 A (meter resolution TBD).
 
-### 2.2 Jetson power (review item B-4)
+### 2.2 Jetson power
 
 **Status: not solved. DECISION (Chris/team).**
 
@@ -232,7 +243,7 @@ Prospective short-circuit current at the fuse: I_sc = V_max / (R_pack + R_leads)
 
 ## 4. Branch fuse table
 
-Fuse family for branches: **Littelfuse MINI 297**, 2-30 A, 32 V DC, 1,000 A AIC [S9]. 32 V DC > 25.2 V. **Open problem (B2: written as a decision in 4.1):** the EST prospective fault current at the PDP bus is 1.74-2.96 kA (3.2), above the MINI 1 kA AIC. The earlier argument that F201's let-through makes 1 kA acceptable is not supported by any DC data (Eaton's let-through chart is RMS symmetrical AC), so the branch-fuse family is **not yet justified** on the 24 V bus. Options and recommendation: **4.1 (DECISION)**.
+Fuse family for branches: **Littelfuse MINI 297**, 2-30 A, 32 V DC, 1,000 A AIC [S9]. 32 V DC > 25.2 V. **Open problem (decision in 4.1):** the EST prospective fault current at the PDP bus is 1.74-2.96 kA (3.2), above the MINI 1 kA AIC. The earlier argument that F201's let-through makes 1 kA acceptable is not supported by any DC data (Eaton's let-through chart is RMS symmetrical AC), so the branch-fuse family is **not yet justified** on the 24 V bus. Options and recommendation: **4.1 (DECISION)**.
 
 MINI 297 opening times (latest Littelfuse table [S9]): 135 % -> 0.75-600 s; 200 % -> 0.15-5 s; **350 % -> 0.08-0.50 s**; 600 % -> 0.03-0.10 s. Below 135 % the table gives no opening time, so no "will not open" claim is made for those levels.
 
@@ -243,26 +254,30 @@ Ampacity: ABYC E-11, 105 C insulation, outside engine spaces [S15]: 18 AWG 20 A,
 | Fuse | Branch | I_nom | I_cont max | Rating | I_cont / rating (<= 80 %) | Startup / inrush vs curve | Wire, ampacity used | Fuse <= ampacity? |
 |---|---|---|---|---|---|---|---|---|
 | F201 | Main | 36.4 A | 59.8 A | 80 A Class T | **74.8 %** (59.8 / 80) | 209.6 A = 2.6 x for < 0.2 s: needs PWM ramp; JJN-80 curve TBD | 8 AWG pair, 80 A | 80 <= 80 **yes (equal, no margin)** |
-| F202 | Coil / aux | TBD (EV200HRANA hold current TBD) | must be <= 1.6 A | 2 A | **TBD**: hold current not yet read; limit = 1.6 A (80 %) | EV200 pick-up pulse TBD | 18 AWG, 14 A | 2 <= 14 yes |
-| F203-F205 | Drive 1-3 | 10.0 A | 13.4 A | 30 A | **44.7 %** (13.4 / 30) | One motor stalled + one running: 36.7 A = 122 % of 30 A, below the 135 % test point, so the table gives no opening time (behaviour TBD from the curve). Both start at full duty: 60 A = 200 % -> 0.15-5 s, so a 0.1-0.2 s start can trip at the fast end: **firmware ramp required**. Both stalled for seconds: opens in 0.15-5 s (wanted: stuck rover) | 12 AWG, 31.5 A | 30 <= 31.5 **yes** |
-| F206 | Arm feed | 3 A | 10 A | 25 A | **40 %** (10 / 25) | 20 A peak = 80 % (short) | 12 AWG, 31.5 A | 25 <= 31.5 yes |
+| F202 | Aux contact feedback and interlock | TBD (EV200HRANA hold current TBD) | must be <= 1.6 A | 2 A KLKD002.T | **TBD**: hold current not yet read; limit = 1.6 A (80 %) | EV200 pick-up pulse TBD | 18 AWG, 14 A | 2 <= 14 yes |
+| F203-F205 | Drive 1-3 | 10.0 A | 13.4 A | 30 A KLKD030.T | **44.7 %** (13.4 / 30) | One motor stalled + one running: 36.7 A = 122 % of 30 A, below the 135 % test point, so the table gives no opening time (behaviour TBD from the curve). Both start at full duty: 60 A = 200 % -> 0.15-5 s, so a 0.1-0.2 s start can trip at the fast end: **firmware ramp required**. Both stalled for seconds: opens in 0.15-5 s (wanted: stuck rover) | 12 AWG, 31.5 A | 30 <= 31.5 **yes** |
+| F206 | Arm feed | 3 A | 10 A | 25 A KLKD025.T | **40 %** (10 / 25) | 20 A peak = 80 % (short) | 12 AWG, 31.5 A | 25 <= 31.5 yes |
 | F601-F606 | Per ODrive (arm board) | TBD (arm motor TBD) | must be <= 12 A each | 15 A (Bryan's value) | **TBD**: limit = 12 A (80 %) | Selectivity vs F206: a 52 A fault is 350 % of 15 A (0.08-0.50 s) but only 210 % of 25 A (0.15-5 s): the windows overlap, so selectivity is **not shown**; check curves | 16 AWG, 17.5 A | 15 <= 17.5 yes |
 | F207 | Jetson | 3.3 A (12 V) / 2.08 A (19 V) | 4.5 A (12 V) / 2.84 A (19 V) | **4 A (19 V, Option 1, recommended)** / 7.5 A (12 V, Option 2) (2.2) | **71 %** (2.84 / 4) / 60 % (4.5 / 7.5) | Jetson inrush TBD | 18 AWG, 14 A | 4 or 7.5 <= 14 yes |
 | F208 | Comms 12 V [S2] | 0.65 A | 6.58 A | 10 A | **65.8 %** (6.58 / 10) | PoE / LiDAR inrush TBD [S2] | 18 AWG, 14 A | 10 <= 14 yes |
 | F209 | Comms 5 V [S2] | 1.37 A | 1.48 A + hub | 3 A | **49.3 % + hub**; hub must stay <= 0.92 A to keep <= 80 % | hub inrush TBD | 18 AWG, 14 A | 3 <= 14 yes |
 | F210 | Logic 5 V | 0.2 A | 0.5 A | 3 A | **16.7 %** (0.5 / 3) | N/A: logic loads have no motor or capacitor-bank inrush (EST) | 18 AWG, 14 A (encoder leg: PTC, row 12) | 3 <= 14 yes |
 | F211 | Science 12 V | 1.0 A | 2.0 A | 5 A | **40 %** (2 / 5) | TBD (science sensors not chosen [S29]) | 18 AWG, 14 A | 5 <= 14 yes |
-| F212 | Science 24 V (reserved) | TBD (actuator not chosen) | must be <= 6 A | **7.5 A** (was 10 A: above the 9 A Mini-Fit Jr. contact rating of J215 [S19], 6.2) | **TBD**: limit = 6 A (80 %) | actuator stall TBD | 16 AWG, 17.5 A | 7.5 <= 17.5 yes |
-| F213 | U201 12 V conv. input (PCB) | 2.97 A | **8.81 A** | 10 A | **88.1 % - FAILS the 80 % rule** (8.81 / 10). Needs a converter / fuse change: with the 2.2 Option 1 (Jetson on its own 19 V converter) F213 input = 5.78 A = 57.8 % (2.2 DECISION) | converter input-cap inrush TBD | PCB trace (width per IPC-2152, TBD) | trace TBD (PCB not laid out) |
-| F214 | U202 5 V conv. input (PCB) | 0.39 A | 0.81 A | 3 A | **27.1 %** (0.81 / 3) | TBD (converter datasheet) | PCB trace | trace TBD (PCB not laid out) |
-| F215 | Cooling fans 12 V | TBD (fans not chosen) | must be <= 1.6 A | 2 A | **TBD**: limit = 1.6 A (80 %) | fan start TBD | 18 AWG, 14 A | 2 <= 14 yes |
+| F212 | Science 24 V (reserved) | TBD (actuator not chosen) | must be <= 4.8 A | **6 A KLKD006.T** (J215 contact 8 A) | **TBD**: limit = 4.8 A (80 %) | actuator stall TBD | 16 AWG, 17.5 A | 6 <= 17.5 yes |
+| F213 | U201 12 V conv. input (PCB) | TBD | **6.72 A** (119.76 W / 0.9 / 19.8 V) | 10 A KLKD010.T | **67.2 %** (6.72 / 10) | 45 A typical inrush at 24 V: check the curve | PCB trace (width per IPC-2152, TBD) | trace TBD (PCB not laid out) |
+| F214 | U202 5 V conv. input (PCB) | TBD | 0.92 A (14.5 W / 0.8 / 19.8 V) | 3 A KLKD003.T | **31 %** (0.92 / 3) | 20 A typical inrush at 24 V: check the curve | PCB trace | trace TBD (PCB not laid out) |
+| F215 | Cooling fans 12 V | TBD (fans not chosen) | must be <= 1.4 A | 2 A | **TBD**: limit = 1.4 A (70 %) | fan start TBD | 18 AWG, 14 A | 2 <= 14 yes |
 | F216 | Spare (steering, none) | N/A (no load) | N/A | unpopulated | N/A (no load) | N/A | N/A | N/A |
+| F217 | REC pre-charge feed (PACK+, SUPPLY+, both coils) | TBD | coil hold current TBD | 3 A KLKD003.T | **TBD** | coil pick-up current TBD, may be above 3 A | 18 AWG, 14 A (block takes 10-14 AWG) | 3 <= 14 yes |
+| F218 | Brake chopper | 0 A | 31 A pulse, 250 J per stop | KLKD012.T, 12 A | **TBD** | must hold 250 A2s and open at 25 A (shorted MOSFET) | TBD | TBD |
+| F219 | U203 19 V conv. input | TBD | 3.64 A (54 W / 0.75 / 19.8 V) | 6 A KLKD006.T | **61 %** (3.64 / 6) | inrush not published | PCB trace | trace TBD (PCB not laid out) |
+| F220 | Feed of relay K203 (inputs of U201, U202, U203) | TBD | 11.28 A (6.72 + 0.92 + 3.64, at 19.8 V) | 15 A KLKD015.T | **75 %** (11.28 / 15) | 45 A + 20 A typical inrush, U203 not published: check the curve. Selectivity vs F213 (10 A) not shown | 14 AWG, 24.5 A (35 x 0.70) | 15 <= 24.5 yes; K203 contact must be >= 15 A |
 
 Holders: PCB MINI holder. Keystone 3557-2 is listed at **30 A @ 500 V AC** by element14 but **20 A** by Future Electronics [S26]; Chris's doc cites the 3568 as 30 A [S2]. Until the Keystone datasheet confirms 30 A, the three 30 A drive fuses and the 25 A arm fuse should sit in a holder verified >= 30 A (or a chassis-mount blade fuse block), not a 20 A clip. **TBD.**
 
 ---
 
-### 4.1 Branch fuse interrupt rating (review item B-1)
+### 4.1 Branch fuse interrupt rating
 
 **Status: not solved. DECISION (Chris/team).**
 
@@ -302,7 +317,7 @@ Resistance (round trip = 2 x one-way length) [S16]: NEC Chapter 9 Table 8, coate
 | Science 24 V (at 80 % of F212) | W36 | 1.0 m | 16 AWG | 34.711 mohm | 8.0 A | 0.2777 V | 1.251 % | 2.222 W |
 | Logic 5 V | W3 | 0.3 m | 18 AWG | 13.780 mohm | 0.5 A | 0.006890 V | 0.138 % of 5 V | 0.00345 W |
 | Coil / E-stop loop (one pair of W19 only; full loop adds W20 and contacts) | W19 | 1.5 m | 18 AWG | 68.898 mohm | 2.0 A (fuse value, bounding) | 0.1378 V | 0.621 % | 0.276 W |
-| Comms rows | W1, W11-W15 | see [S2] | see [S2] | see [S2] | see [S2] | see [S2] section 2 (all <= 1.15 %; re-checked by the Critic 2026-11-30) | see [S2] | see [S2] |
+| Comms rows | W1, W11-W15 | see [S2] | see [S2] | see [S2] | see [S2] | see [S2] section 2 (all <= 1.15 %; re-checked 2026-11-30) | see [S2] | see [S2] |
 
 Notes: % drop uses 22.2 V for 24 V rows, 12 V and 5 V for the LV rows. The two-wire model ignores contact resistance; on W1 the GND pins share one return, so the real W1 drop is a little higher (EST).
 
@@ -350,12 +365,12 @@ Why Mini-Fit Jr. appears at all: it is used only for two 24 V ports that must **
 3. **At the wall:** motor outputs = **DTP 4** (pins 1-2 used, 3-4 sealed); 24 V arm feed = **DTP 2**; 24 V science actuator = **DT 3** (pin 3 sealed); 12 V = **DT 2**; RGB LED = **DT 4**; E-stop = **DT 6**; CAN = **DTM 3**; encoders = **DTM 4**. DTP, DT and DTM bodies differ in size and cannot mate [S32][S33][S34]; within one family a different cavity count is a different shell.
 4. **Same shape only where voltage, polarity and role are identical** (matrix 6.2, verdict "same role"). A swap there cannot damage anything but can scramble mapping, so **label both ends with the W number**.
 5. Wire colours: red = +24 V, orange = +12 V, yellow = +5 V, black = GND (EST convention; team to confirm).
-6. **Mis-mating rule (B2):** two harness connectors that can physically reach each other must **not** mate unless they carry the same signals, at the same voltage, from a source with the same or lower current limit, and the weakest wire on either port is protected by the larger source's fuse.
+6. **Mis-mating rule:** two harness connectors that can physically reach each other must **not** mate unless they carry the same signals, at the same voltage, from a source with the same or lower current limit, and the weakest wire on either port is protected by the larger source's fuse.
 7. **Offset insertion (new).** A smaller plug may seat offset in a larger header of the same family (most likely on JST XH box headers; EST, check with sample parts, TBD). So the **higher-voltage / higher-current port always gets the smaller pin count** (12 V 1x2 < 5 V 1x3; 19 V 2x2 < 12/5 V 2x3; J215 2x2 < J203 2x3; Comms J6/J8 XH-4/-5 < driver control XH-7), and driver-control J305-J307 put **GND on pin 1**. Then any offset plug brings the lower-risk source into the higher-rated cable, never the reverse.
 
-### 6.2 Connector mis-mating fix and mis-mate matrix (review items B-6, D6)
+### 6.2 Connector mis-mating fix and mis-mate matrix
 
-**Status (Task 2 fix A, 2026-12-03, critic4 Blocker 1): matrix redone port by port.** Ports are grouped by **voltage, protection level (source fuse) and role**, not by voltage alone. Every pair that can still mate with a different protection level or role is listed by name in the residual table (R1-R6) with a mitigation and owner. **No "0 mis-mates" claim is made**: the offset-insertion cases B1-B7 are unproven until the bench test, and no spatial-separation claim is used (no fixing points or reach have been measured). The connector changes C7-C12 are proposals: **DECISION D10 (Chris/team)** before ordering.
+**Status (2026-12-03): matrix redone port by port.** Ports are grouped by **voltage, protection level (source fuse) and role**, not by voltage alone. Every pair that can still mate with a different protection level or role is listed by name in the residual table (R1-R6) with a mitigation and owner. **No "0 mis-mates" claim is made**: the offset-insertion cases B1-B7 are unproven until the bench test, and no spatial-separation claim is used (no fixing points or reach have been measured). The connector changes C7-C12 are proposals: **DECISION D10 (Chris/team)** before ordering.
 
 **Mis-mate matrix.** One row per connector style (family + positions). Protection = the upstream fuse or limit. Weakest wire = smallest gauge on any cable that mates with that style. "Same role" = same voltage, same role, same fuse class and same wire on every port of that style, so a swap can only scramble mapping (label both ends with the W number, 6.1 rule 4).
 
@@ -365,8 +380,8 @@ Why Mini-Fit Jr. appears at all: it is used only for two 24 V ports that must **
 | 2 | Powerpole PP75 2-pole | J201 (W18 / W16) | 24 V | main bus in | F201 80 A | 8 AWG | unique (PP75 is a different housing size from PP15/45 [S17]; non-mating to be confirmed on the Anderson drawing, TBD) |
 | 3 | Powerpole PP45 2-pole | **J211, J212, J213 only** (W22-W24 -> MDDS30 J4n1) | 24 V | drive feed | F203-F205, all 30 A | 12 AWG on all three | **same role** (same V, fuse, wire, load). J214, J601 and J611-J616 are no longer PP45 (C7, C8) |
 | 4 | Screw terminal / lug (not pluggable) | **J214** (PDP) and **J601** (arm board), W34 inside-bay and inside-arm segments; P/Ns TBD | 24 V | arm feed | F206 25 A | 12 AWG | no plug inside the bay or the arm module; the only plug on W34 is X34 DTP 2 (row 28) (C7) |
-| 5 | Screw terminal (not pluggable) | **J611-J616** (arm board) -> ODrive DC+/DC- pads or TB005-762-07BE [S22] (W47-W52; endpoint detail = fix B) | 24 V | per-ODrive feed | F601-F606 15 A | 16 AWG | not pluggable, so a 25 A source cannot reach a 16 AWG ODrive cable (C8) |
-| 6 | Mini-Fit Jr. 2x2 | J215 (W36) | 24 V | science actuator power | **F212 7.5 A** (was 10 A, see J215 check below) | 16 AWG | unique; offset into J203 = bench B2 |
+| 5 | Screw terminal (not pluggable) | **J611-J616** (arm board) -> ODrive DC+/DC- pads or TB005-762-07BE [S22] (W47-W52; endpoint detail in HARNESS_PIN_MAP) | 24 V | per-ODrive feed | F601-F606 15 A | 16 AWG | not pluggable, so a 25 A source cannot reach a 16 AWG ODrive cable (C8) |
+| 6 | Mini-Fit Jr. 2x2 | J215 (W36) | 24 V | science actuator power | **F212 6 A** (was 10 A, see J215 check below) | 16 AWG | unique; offset into J203 = bench B2 |
 | 7 | Mini-Fit Jr. 2x3 | J203 / K201 pigtail (W20) | 24 V coil + dry aux | contactor coil (E-stop loop) | F202 2 A | 22 AWG (aux) | unique (a 2x3 plug cannot enter the 2x2 J215 header) |
 | 8 | Micro-Fit 2x2 | **J216** (Jetson, both power options) | 19 V (Option 1) or 12 V (Option 2), 2.2 | Jetson only | F207 4 A (19 V) / 7.5 A (12 V) | 18 AWG | **unique** (only Micro-Fit 2x2 on the rover; C3, C11) |
 | 9 | Micro-Fit 1x2 | J219 <-> Science J701 (W35), Comms J5 (W12 LiDAR) | 12 V | 12 V load, 5 A class | F211 5 A; Comms F4 5 A [S2] | 18 AWG | **same role** (same V, 5 A fuse, 18 AWG) |
@@ -384,7 +399,7 @@ Why Mini-Fit Jr. appears at all: it is used only for two 24 V ports that must **
 | 21 | JST XH 7 | J305, J306, J307 (W31-W33) | 3.3 V logic, pin 1 GND | MDDS30 control | < 10 mA EST | 24 AWG | same role (driver 1/2/3 swap = mapping, label) |
 | 22 | JST XH 10 | J308 <-> J804 (W38), J309 <-> J814 (W39) (re-spin) | 5 V + 3.3 V + encoder signals | encoder bus | PTC ~0.1 A | 24 AWG | same role (L/R swap = mapping) |
 | 23 | JST GH 8 | Encoder board J804 / J814 **as built today** (SM08B-GHS-TB [S28]) | shared VCC today (7.7, P20) | encoder output | — | 26 AWG | unique today; replaced by XH 10 on the re-spin. GH 4 plug offset into GH 8 = bench B6 |
-| 24 | JST GH 4 (forced by ODrive) | Arm J603, ODrive S1 J16 / J17 (W53a-f) | CAN (+ ODrive 12 V IN on pin 1 per the ODrive pinout cited by critic4; pin 1 never wired, 7.5) | CAN chain | — | 26 AWG | same role inside the arm chain (W53 pin detail in 7.5 and HARNESS_PIN_MAP 3.3) |
+| 24 | JST GH 4 (forced by ODrive) | Arm J603, ODrive S1 J16 / J17 (W53a-f) | CAN (+ ODrive 12 V IN on pin 1 per the ODrive pinout; pin 1 never wired, 7.5) | CAN chain | — | 26 AWG | same role inside the arm chain (W53 pin detail in 7.5 and HARNESS_PIN_MAP 3.3) |
 | 25 | JST GH 5 (proposed for the encoder re-spin; header P/N TBD) | Encoder inputs J801-J803, J811-J813 (W40-W45) | 5 V encoder | encoder input | PTC ~0.1 A | 26 AWG | unique after C10. If the re-spin keeps GH 4, these ports share row 24 = residual R3 |
 | 26 | Grove 4 (forced) | MDDS30 J4n4 (AN) and J4n5 (DIG), n = 1-3 | 3.3 V logic | **AN = PWM speed, DIG = direction: different roles** | — | 24 AWG | **residual R1** (both sockets are on the module [S8]; cannot be re-keyed) |
 | 27 | Deutsch DTP 4 | X25-X30 (W25-W30) | 24 V PWM | motor output | MDDS30 30 A/ch [S8]; contact 25 A (D8) | 14 AWG | same role (motor swap = mapping, label) |
@@ -392,7 +407,7 @@ Why Mini-Fit Jr. appears at all: it is used only for two 24 V ports that must **
 | 29 | Deutsch DT 2 | X35 (W35), X12 (W12) | 12 V | 12 V load, 5 A class | F211 5 A; Comms F4 5 A | 18 AWG | same role |
 | 30 | Deutsch DT 3 | X36 (W36) | 24 V | science actuator power | F212 7.5 A | 16 AWG | unique |
 | 31 | Deutsch DT 4 | X11 (W11) | 12 V + LED | LED | 2 A | 18 AWG | unique |
-| 32 | Deutsch DT 6 | J202 / J250 (W19) | 24 V | E-stop loop | F202 2 A | 18 AWG | unique |
+| 32 | Deutsch DT 6 | J202 / J250 (W19) | 24 V | E-stop loop | F217 3 A | 18 AWG | unique |
 | 33 | Deutsch DTM 3 | X7 (W7), X37 (W37) | CAN | CAN | signal | 22 AWG | same role |
 | 34 | Deutsch DTM 4 | X40-X45 (W40-W45) | 5 V encoder | encoder | PTC ~0.1 A | 22 AWG | same role |
 | 35 | Barrel 5.5 x 2.5 mm plug (forced) | Jetson J320 (W2) | 19 V or 12 V | Jetson | F207 | 18 AWG | **residual R4** vs module DC jacks of the hub (W14) and switch (W54), types TBD [S2] |
@@ -433,7 +448,7 @@ Why Mini-Fit Jr. appears at all: it is used only for two 24 V ports that must **
 | C5 | Comms J8 GPS XH 5 (pin 1 +5 V) = Compute J305-J307 XH 5 (driver PWM/DIR) | 5 V on MDDS30 AN1 = full-speed command; GPS pins driven by Teensy outputs | J305-J307 -> **XH 7, pin 1 GND** (Comms J8 kept: Chris's IDs) |
 | C6 | Encoder inputs proposed XH 4 (7.7) = Comms J6 RFD900x XH 4 (5 V + UART) | RFD powered from an encoder signal / 5 V on RFD RX | Encoder inputs **stay JST GH 4** (as built [S28]); proposal withdrawn |
 | C7 | J214 (arm feed, F206 25 A) and J601 were PP45 = drive feeds J211-J213 (30 A); W34's arm-side supply end could also mate an ODrive cable W47-W52 (16 AWG, 15 A branch) inside the arm module | arm on a 30 A branch; 16 AWG ODrive cable on a 25 A source, bypassing F601-F606 | **J214 and J601 = screw terminal / lug (P/N TBD)**; W34 keeps one plug only, X34 DTP 2 at the wall |
-| C8 | J611-J616 PP45 inside the arm module = J601 / W34 | as C7 | **J611-J616 = screw terminal on the arm board (P/N TBD)**, not pluggable; ODrive end per W47-W52 (fix B) |
+| C8 | J611-J616 PP45 inside the arm module = J601 / W34 | as C7 | **J611-J616 = screw terminal on the arm board (P/N TBD)**, not pluggable; ODrive end per W47-W52, see HARNESS_PIN_MAP |
 | C9 | W5 (Comms J9, Jetson GPS/IMU) and W6 (Comms J10 / Compute J303, Teensy RFD/LED) both XH 6 | two 3.3 V outputs driving each other; Jetson pins on Teensy nets | **Comms J9 -> JST PH 6** (P/Ns TBD); W6 stays XH 6 |
 | C10 | Encoder inputs J801-J813 GH 4 = ODrive / J603 GH 4; the "wall between them" claim had no fixing points or reach | 12 V ODrive pin onto encoder signals; 5 V onto CAN | **Encoder inputs -> JST GH 5** on the encoder re-spin (header P/N TBD); the AMT103 cable is 5-position at the encoder [S31]. Else residual R3 |
 | C11 | Micro-Fit 1x2 on 2 A (J220, Comms J2, J3), 5 A (J219, Comms J5) and 7.5 A (J216 12 V case) branches | a 2 A-class module lead on a 5 A or 7.5 A fuse | **J216 = Micro-Fit 2x2 in both Jetson options**; **2 A class -> Micro-Fit 2x4** (P/N TBD); 1x2 stays only for the 5 A class |
@@ -446,9 +461,9 @@ Why Mini-Fit Jr. appears at all: it is used only for two 24 V ports that must **
 4. **Verified current limit:** a driver or firmware current limit <= 20 A, proven by a stall test on the bench (MDDS30 has no adjustable current limit in [S8]: TBD).
 Recommendation: option 1 first (cheapest), option 3 if the measured stall exceeds 20 A.
 
-**Mini-Fit Jr. check (J215, F212).** 39-28-1063 (6-position) and 39-28-1043 (4-position) are vertical through-hole headers, 4.20 mm pitch, 9 A/contact max, 600 V [S19][S35] (both checked by critic4 on the Molex pages). The drawing says the housing is **not** for parallel current sharing [S19], so each net uses one contact. The 10 A F212 was above the 9 A contact rating, so **F212 -> 7.5 A** (fuse <= contact rating). With the 80 % rule the J215 load cap becomes **6 A** (7.5 x 0.8), replacing the earlier 8 A. The per-circuit derating for a 4-position housing with 16 AWG is in the Molex product spec PS-5556-001-001 (cited by critic4, not opened in this round): **TBD**; if it is below 7.5 A, lower F212 again. Cable housing (5557 series, 2x2 / 2x3) and the 5556 terminal for 16 AWG: **P/N TBD** (the 39-01-2040 / 39-01-2060 numbers were series guesses and are withdrawn until read from Molex).
+**Mini-Fit Jr. check (J215, F212).** 39-28-1063 (6-position) and 39-28-1043 (4-position) are vertical through-hole headers, 4.20 mm pitch, 9 A/contact max, 600 V [S19][S35] (both checked on the Molex pages). The drawing says the housing is **not** for parallel current sharing [S19], so each net uses one contact. The 10 A F212 was above the 9 A contact rating, so **F212 -> 7.5 A** (fuse <= contact rating). With the 80 % rule the J215 load cap becomes **6 A** (7.5 x 0.8), replacing the earlier 8 A. The per-circuit derating for a 4-position housing with 16 AWG in the Molex product spec PS-5556-001-001 is 8 A per contact with a 16 AWG brass terminal (rev H1). **Drawn value: F212 = 6 A, load at most 4.8 A.** Cable housing (5557 series, 2x2 / 2x3) and the 5556 terminal for 16 AWG: **P/N TBD** (the 39-01-2040 / 39-01-2060 numbers were series guesses and are withdrawn until read from Molex).
 
-**W1 single-contact-open check (Micro-Fit 2x3, 43030-0038 terminal 8.5 A max [S18]).** W1 carries +12 V on pins 1-2 (F208 10 A, 6.58 A max load) and +5 V on pin 3, with three GND contacts 4-6 for the whole return (6.58 + 1.48 = 8.06 A). One +12 V contact open: 6.58 A on one contact = 77 % of 8.5 A (passes at the maximum load), **but a fault current between 8.5 A and 10 A would not be cleared by F208**, so the contact is not protected by the fuse. One GND contact open: 8.06 / 2 = 4.03 A per contact (47 %). Two GND contacts open: 8.06 A on one = 95 % (fails the 80 % rule). Housing derating for 6 circuits and bundle heating: **TBD**. Required bench test: W1 with one +12 V contact and then one GND contact removed, 6.58 A + 1.48 A load for 30 min, contact temperature rise logged (owner Chris). Until then W1 is **TBD**, not passed.
+**W1 single-contact-open check (Micro-Fit 2x3, 6.5 A per contact with all six powered, Molex PS-43045; the 8.5 A of the 43030-0038 terminal [S18] is for fewer contacts).** W1 carries +12 V on pins 1-2 (F208 10 A, 6.58 A max load) and +5 V on pin 3, with three GND contacts 4-6 for the whole return (6.58 + 1.48 = 8.06 A). One +12 V contact open: 6.58 A on one contact = 101 % of 6.5 A: **FAIL, and a current between 6.5 A and 10 A is not cleared by F208**, so the contact is not protected by the fuse. One GND contact open: 8.06 / 2 = 4.03 A per contact (62 %). Two GND contacts open: 8.06 A on one = 124 % (FAIL). Bundle heating: **TBD**. Change the connector or limit the current: **open decision**. Required bench test: W1 with one +12 V contact and then one GND contact removed, 6.58 A + 1.48 A load for 30 min, contact temperature rise logged (owner Chris). W1 is **not passed**.
 
 **Recommendation:** apply C1-C12 as written. **DECISION D10 (Chris/team):** confirm C7-C12 (screw terminals for J214 / J601 / J611-J616, Micro-Fit 2x2 J216 and 2x4 for the 2 A class, JST PH 6 for Comms J9, GH 5 encoder inputs, 2x5 Dupont at J301), run B1-B7 with sample parts, then order from CONNECTOR_BOM.md.
 
@@ -456,12 +471,12 @@ Recommendation: option 1 first (cheapest), option 3 if the measured stall exceed
 - [S32] TE DTP06-4S product page (plug, "Housing for Female Terminals", socket, 4 positions, size 12, Contact Current Rating (Max) 25 A): https://www.te.com/en/product-DTP06-4S.html
 - [S33] TE DT06-3S product page (plug, socket, 3 positions, size 16, 13 A): https://www.te.com/en/product-DT06-3S.html
 - [S34] TE DTM06-4S product page (plug, socket, 4 positions, size 20, 7.5 A): https://www.te.com/en/product-DTM06-4S.html
-- [S35] Molex 39-28-1043 (cited by Critic round 2; fetch timed out 2026-12-01): https://www.molex.com/en-us/products/part-detail/0039281043
-- [S36] Molex 43030-0038 Micro-Fit terminal, 18 AWG; hand tool 63828-0200 (per critic4): https://www.molex.com/en-us/products/part-detail/0430300038
-- [S37] Molex Mini-Fit Jr. product spec PS-5556-001-001 (derating; not opened this round): https://www.molex.com/content/dam/molex/molex-dot-com/products/automated/en-us/productspecificationpdf/555/5556/PS-5556-001-001.pdf
-- [S38] TE EV200 datasheet (aux contact min load 8 V / 100 mA; coil lead red +, black -, aux white; leads 390 mm; values quoted by critic4, page not re-opened): https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=5-1773450-5_sec7_EV200A&DocType=Catalog+Section&PartCntxt=4-1618387-1
+- [S35] Molex 39-28-1043: https://www.molex.com/en-us/products/part-detail/0039281043
+- [S36] Molex 43030-0038 Micro-Fit terminal, 18 AWG; hand tool 63828-0200: https://www.molex.com/en-us/products/part-detail/0430300038
+- [S37] Molex Mini-Fit Jr. product spec PS-5556-001-001 (derating): https://www.molex.com/content/dam/molex/molex-dot-com/products/automated/en-us/productspecificationpdf/555/5556/PS-5556-001-001.pdf
+- [S38] TE EV200 datasheet (aux contact min load 8 V / 100 mA; coil lead red +, black -, aux white; leads 390 mm; page not re-opened): https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=5-1773450-5_sec7_EV200A&DocType=Catalog+Section&PartCntxt=4-1618387-1
 - [S39] JST GH datasheet (SSHL-002T-P0.2 = 30-26 AWG): https://www.jst-mfg.com/product/pdf/eng/eGH.pdf#page=2
-- [S40] critic4 Task 2 review, `_drive_snapshot/2026-11-30/_inputs/critic4_task2_review.md`
+- [S40] Internal design check of 2026-12-03 (not in this repo)
 - [S41] ODrive CAN guide: https://docs.odriverobotics.com/v/latest/guides/can-guide.html (read 2026-12-03 via summary: `CAN 120R` on-board 120 ohm switch; "CAN signals are referenced to DC-"; CAN GND to DC- at a single system star point; nominal bus resistance 60 ohm between CANH and CANL)
 - [S20b] JST XH datasheet (SXH-001T-P0.6 = 28-22 AWG, SXH-002T-P0.6 = 30-26 AWG; XHP-2..XHP-20, B2B-XH-A..B20B-XH-A; crimping by applicator APLMK SXH001-06 on AP-K2N / MKS-L): https://www.jst-mfg.com/product/pdf/eng/eXH.pdf
 
@@ -475,20 +490,22 @@ Each table row is one connector on that board. The last column names the far-end
 
 | ID | Function | Voltage | Current | Pins | Pin assignment | Mating connector | Harness destination (cable) |
 |---|---|---|---|---|---|---|---|
-| J201 | Main power in | 24 V | 59.8 A EST (80 A fuse) | 2 | 1 +24V_MAIN (from K201 A2), 2 GND (battery -) | Powerpole PP75 2-pole, 8 AWG contacts | K201 A2 stud (W18) and battery AS150U - (W16) |
-| J202 | E-stop loops | 24 V | <= 2 A (F202) | 6 | 1 COIL_FEED (REC Contactor+), 2 COIL_RTN (-> K201 Coil+ via J203), 3 AUX_24V (F202 out), 4 AUX_24V_SW (-> REC Supply+ / U7), 5-6 spare (E-stop status contact, TBD) | Deutsch DT 6-pin: DT06-6S plug (sockets) on the PDP lead, DT04-6P receptacle (pins) at the panel (6.1; P/Ns in CONNECTOR_BOM) | E-stop panel J250 (W19) |
-| J203 | Contactor coil + aux | 24 V coil; aux dry contact | coil TBD | 6 (4 used) | 1 COIL+, 2 COIL- (-> REC Contactor-), 3 K_AUX_A, 4 K_AUX_B, 5-6 empty | Molex **Mini-Fit Jr. 2x3**: header 39-28-1063 [S19], 6-position 5557-series cable housing (P/N TBD) (was DT 4, then 2x2; changed per 6.2 C4) | K201 coil and aux leads (W20) |
-| J204 | Contactor status out | 3.3 V (Compute pull-up) | 0.33 mA EST (3.3 V / 10 k pull-up, a design choice) | 2 | 1 K_AUX (from J203-3), 2 GND (J203-4 tied to GND on PDP) | JST XHP-2 | Compute J310 (W21) |
+| J201 | Main power in | 24 V | 59.8 A EST (80 A fuse) | 2 | 1 +24V_MAIN (from K202 A2), 2 GND (battery -) | Powerpole PP75 2-pole, 8 AWG contacts | K202 A2 stud (W18) and battery AS150U - (W16) |
+| J202 | E-stop loops | 24 V | coil current TBD (F217 3 A) | 6 | 1 COIL_FEED (REC Contactor+), 2 COIL+ (-> K201 and K202 via J203, J205), 3 REC_FEED (F217 out), 4 REC_FEED_SW (-> REC Supply+ and Pack+), 5-6 spare (E-stop status contact, TBD) | Deutsch DT 6-pin: DT06-6S plug (sockets) on the PDP lead, DT04-6P receptacle (pins) at the panel (6.1; P/Ns in CONNECTOR_BOM) | E-stop panel J250 (W19) |
+| J203 | Contactor coil + aux | 24 V coil; aux dry contact | coil TBD | 6 (4 used) | 1 COIL+, 2 COIL- (-> REC Contactor-), 3 24V_AUX, 4 K1_AUX, 5-6 empty | Molex **Mini-Fit Jr. 2x3**: header 39-28-1063 [S19], 6-position 5557-series cable housing (P/N TBD) (was DT 4, then 2x2; changed per 6.2 C4) | K201 coil and aux leads (W20) |
+| J204 | Contactor status out | 3.3 V (Compute pull-up) | 0.33 mA EST (3.3 V / 10 k pull-up, a design choice) | 2 | 1 K_AUX (optocoupler OK201, low = closed), 2 GND | JST XHP-2 | Compute J310 (W21) |
+| J205 | Contactor K202 coil + aux | 24 V | coil TBD | 6 (4 used) | 1 COIL+, 2 COIL-, 3 24V_AUX, 4 K2_AUX, 5-6 empty | as J203 | K202 leads (W56) |
+| J206 | Contactor K202 status out | 3.3 V | 0.33 mA EST | 2 | 1 K_AUX2 (OK202, low = closed), 2 GND | JST XHP-2 | Compute J312 (W57) |
 | J211 | Drive feed 1 | 24 V | 13.4 A (30 A fuse F203) | 2 | 1 +24V_DRV1, 2 GND | Powerpole PP45 2-pole | MDDS30 #1 J411 (W22) |
 | J212 | Drive feed 2 | 24 V | 13.4 A (F204) | 2 | 1 +24V_DRV2, 2 GND | PP45 | MDDS30 #2 J421 (W23) |
 | J213 | Drive feed 3 | 24 V | 13.4 A (F205) | 2 | 1 +24V_DRV3, 2 GND | PP45 | MDDS30 #3 J431 (W24) |
 | J214 | Arm feed | 24 V | 10 A EST (F206 25 A) | 2 | 1 +24V_ARM, 2 GND | **Screw terminal / lug, not pluggable** (P/N TBD; was PP45, 6.2 C7) | Arm J601 via X34 DTP 2-pin (W34) |
-| J215 | Science 24 V (reserved) | 24 V | <= 6 A (F212 **7.5 A**, 6.2 J215 check) | 4 (2 used) | 1 +24V_SCI, 3 GND, 2/4 empty | **Mini-Fit Jr. 2x2**: header 39-28-1043 [S35], 4-position 5557-series cable housing (P/N TBD) (was PP45, 6.2 C2) | Science off-board actuator driver U710 via X36 **DT 3-pin** (W36), not the Science PCB |
-| J216 | Jetson | 19 V (Option 1, recommended) or 12 V (Option 2), 2.2 | 2.84 A (F207 4 A) / 4.5 A (F207 7.5 A) | 4 (2 used) | 1 +19V_JETSON (or +12V_JETSON), 3 GND, 2/4 empty | **Micro-Fit 2x2** in both options (header and housing P/N TBD; 6.2 C3, C11) | Jetson J320 barrel (W2) |
+| J215 | Science 24 V (reserved) | 24 V | <= 4.8 A (F212 **6 A**, contact 8 A) | 4 (2 used) | 1 +24V_SCI, 3 GND, 2/4 empty | **Mini-Fit Jr. 2x2**: header 39-28-1043 [S35], 4-position 5557-series cable housing (P/N TBD) (was PP45, 6.2 C2) | Science off-board actuator driver U710 via X36 **DT 3-pin** (W36), not the Science PCB |
+| J216 | Jetson | 19 V | 2.84 A (F207 4 A) | 4 (2 used) | 1 +19V_JETSON, 3 GND, 2/4 empty | **Micro-Fit 2x2** (header and housing P/N TBD; 6.2 C3, C11) | Jetson J320 barrel (W2) |
 | J217 | Comms 12 V + 5 V | 12 V / 5 V | 6.58 A / 1.48 A | 6 | 1-2 +12V, 3 +5V, 4-6 GND [S2] | Micro-Fit 2x3, 43025-0600 [S18] | Comms J1 (W1) |
 | J218 | Logic 5 V | 5 V | 0.5 A (F210 3 A) | 3 | 1 +5V_LOGIC, 2 GND, 3 key (empty) | Micro-Fit 1x3 | Compute J304 (W3) |
 | J219 | Science 12 V | 12 V | 2.0 A (F211 5 A) | 2 | 1 +12V_SCI, 2 GND | Micro-Fit 1x2 | Science J701 via X35 DT 2-pin (W35) |
-| J220 | Cooling fans | 12 V | <= 1.6 A (F215 2 A) | 8 (2 used) | +12V_FAN, GND (positions TBD from the Molex drawing) | **Micro-Fit 2x4** (2 A class, P/N TBD; 6.2 C11) | Fan harness (W46, fans TBD) |
+| J220 | Cooling fans | 12 V | <= 1.4 A (F215 2 A) | 8 (2 used) | +12V_FAN, GND (positions TBD from the Molex drawing) | **Micro-Fit 2x4** (2 A class, P/N TBD; 6.2 C11) | Fan harness (W46, fans TBD) |
 
 Chassis parts of the PDP assembly (not PCB connectors): F201 (box lugs, 8 AWG), K201 EV200 (main studs, size TBD [S14]), U204 REC pre-charge (screw terminals, TBD), battery BT201 AS150U-F <-> harness plug P200 AS150U-M (W16).
 
@@ -507,9 +524,10 @@ Interface currents marked "< 0.1 A EST" or "< 10 mA EST" in 7.2-7.6 are our esti
 | J307 | MDDS30 #3 control (new) | 3.3 V | < 10 mA EST | 7 | as J305 with DRV3_* | XH 7 | MDDS30 #3 J434 + J435 (W33) |
 | J308 | Encoder board L (new) | 5 V / 3.3 V | 0.02 A | 10 | 1 ENC1_A, 2 ENC1_B, 3 ENC3_A, 4 ENC3_B, 5 ENC5_A, 6 ENC5_B, 7 +5V_ENC (via PTC), 8 +3V3 (Teensy 3.3 V), 9 GND, 10 GND | XHP-10 | Encoder L J804 (W38) |
 | J309 | Encoder board R (new) | 5 V / 3.3 V | 0.02 A | 10 | as J308 with ENC2/ENC4/ENC6 | XHP-10 | Encoder R J814 (W39) |
-| J310 | Contactor status in (new) | 3.3 V | 0.33 mA EST (3.3 V / 10 k); **below the EV200 aux minimum 8 V / 100 mA [S38], DECISION D9 (7.8)** | 2 | 1 K_AUX (10 k pull-up to 3.3 V, EST design value: low pull-up current, no datasheet requirement; + RC filter), 2 GND | XHP-2 | PDP J204 (W21) |
-| J311 | CAN to science (new) | CAN (vs UART TBD) | < 0.1 A EST | 4 | 1 GND, 2 CAN_H, 3 CAN_L, 4 NC. Re-pinned to match Kaden J702 (critic6) | XHP-4 | Science J702 via X37 DTM 3-pin (W37) |
-| J320 | Jetson DC jack (on the Jetson) | 19 V (Option 1) / 12 V (Option 2) | 2.84 A / 4.5 A | 2 (barrel) | centre / sleeve polarity: TBD (NVIDIA carrier spec) | 5.5 x 2.5 mm plug [S23] | PDP J216 (W2) |
+| J310 | Contactor status in (new) | 3.3 V | 0.33 mA EST (3.3 V / 10 k); the aux contact itself carries 110-140 mA on the PDP | 2 | 1 K_AUX (10 k pull-up to 3.3 V, EST design value: low pull-up current, no datasheet requirement; + RC filter), 2 GND | XHP-2 | PDP J204 (W21) |
+| J312 | Contactor K202 status in | 3.3 V | 0.33 mA EST | 2 | 1 K_AUX2 (10 k pull-up), 2 GND | XHP-2 | PDP J206 (W57) |
+| J311 | CAN to science (new) | CAN (vs UART TBD) | < 0.1 A EST | 4 | 1 GND, 2 CAN_H, 3 CAN_L, 4 NC. Re-pinned to match Kaden J702 | XHP-4 | Science J702 via X37 DTM 3-pin (W37) |
+| J320 | Jetson DC jack (on the Jetson) | 19 V | 2.84 A | 2 (barrel) | centre positive | 5.5 x 2.5 mm plug [S23] | PDP J216 (W2) |
 | J321 / J322 | Teensy micro-USB / Jetson USB-A | USB | — | — | USB data; cut VIN-VUSB on the Teensy [S3] | off-the-shelf cable | W4 |
 
 Encoder numbering follows the motor numbering (odd = left, even = right): ENC1 LF, ENC2 RF, ENC3 LM, ENC4 RM, ENC5 LR, ENC6 RR. The current Compute sheet has `ENC1..ENC6_A/B_3V3` on fixed Teensy pins [S4 Integration netlist]; only the connector grouping is new.
@@ -551,8 +569,8 @@ Note: `Integration/README.md` would renumber Comms to 5xx at annotation; this do
 |---|---|---|---|---|---|---|---|
 | J601 | Arm power in | 24 V | 10 A EST (F206 25 A upstream) | 2 | 1 +24V_ARM, 2 GND | **Screw terminal, not pluggable** (P/N TBD; was PP45, 6.2 C7) | PDP J214 via X34 DTP 2-pin (W34) |
 | J602 | CAN in | CAN | < 0.1 A EST | 3 | 1 CAN_H, 2 CAN_L, 3 CAN_GND | XHP-3 (inside the module) | Compute J302 via X7 DTM 3-pin (W7) |
-| J603 | CAN out to ODrive chain | CAN | < 0.1 A EST | **4** (was 3) | 1 CAN_H, 2 CAN_L, 3 CAN_GND, 4 NC (cavity empty) | **JST GH 4-pin**, same as ODrive S1 J16/J17: header SM04B-GHS-TB on the arm board, cable housing GHR-04V-S, terminal SSHL-002T-P0.2, 30-26 AWG [S22][S39]. **ODrive J16 = J17 pinout: 1 = 12V IN (optional logic supply, not used), 2 = CAN_H, 3 = CAN_L, 4 = GND (NC inside the S1)** [ODrive pinout image https://docs.odriverobotics.com/v/latest/_images/s1_pinout.png, as quoted by critic4 [S40]]. So the cable is **not** 1:1 | **W53a: J603 1 -> J16 2, 2 -> 3, 3 -> 4** (J603 pin 4 and J16 pin 1 empty). **W53b-W53f: ODrive #k J17 -> #k+1 J16 (k = 1-5), 2 -> 2, 3 -> 3, 4 -> 4 only**, pin 1 empty. **Termination:** `CAN 120R` switch **ON on ODrive #6 only** [S41], OFF on #1-#5; other bus end = Compute R301, or Science if it joins (then R301 DNP, 7.2). **CAN_GND vs DC-:** the S1 CAN is referenced to DC- [S41]; CAN_GND (= Compute GND via W7) meets DC- only at the single PDP join J0 (10, 10.1), never on the arm board. **Check:** power off, all nodes plugged, CAN_H-CAN_L about **60 ohm** [S41]. Detail: HARNESS_PIN_MAP 3.3 |
-| J611-J616 | ODrive #1-#6 DC feed (after F601-F606) | 24 V | TBD (15 A fuse each) | 2 | 1 +24V_ODn, 2 GND | **Screw terminal on the arm board** (P/N TBD; was PP45, 6.2 C8) -> ODrive DC+/DC- pads or TB005-762-07BE [S22] (ODrive end = fix B) | ODrive S1 #1-#6 (W47-W52) |
+| J603 | CAN out to ODrive chain | CAN | < 0.1 A EST | **4** (was 3) | 1 CAN_H, 2 CAN_L, 3 CAN_GND, 4 NC (cavity empty) | **JST PH 4-pin**: header B4B-PH-K-S, housing PHR-4, terminal SPH-002T-P0.5S (J16 end of W53a stays GH: GHR-04V-S, SSHL-002T-P0.2), 30-26 AWG [S22][S39]. **ODrive J16 = J17 pinout: 1 = 12V IN (optional logic supply, not used), 2 = CAN_H, 3 = CAN_L, 4 = GND (NC inside the S1)** [ODrive pinout image https://docs.odriverobotics.com/v/latest/_images/s1_pinout.png (quoted, page not re-opened) [S40]]. So the cable is **not** 1:1 | **W53a: J603 1 -> J16 2, 2 -> 3, 3 -> 4** (J603 pin 4 and J16 pin 1 empty). **W53b-W53f: ODrive #k J17 -> #k+1 J16 (k = 1-5), 2 -> 2, 3 -> 3, 4 -> 4 only**, pin 1 empty. **Termination:** `CAN 120R` switch **ON on ODrive #6 only** [S41], OFF on #1-#5; other bus end = Compute R301, or Science if it joins (then R301 DNP, 7.2). **CAN_GND vs DC-:** the S1 CAN is referenced to DC- [S41]; CAN_GND (= Compute GND via W7) meets DC- only at the single PDP join J0 (10, 10.1), never on the arm board. **Check:** power off, all nodes plugged, CAN_H-CAN_L about **60 ohm** [S41]. Detail: HARNESS_PIN_MAP 3.3 |
+| J611-J616 | ODrive #1-#6 DC feed (after F601-F606) | 24 V | TBD (15 A fuse each) | 2 | 1 +24V_ODn, 2 GND | **Screw terminal on the arm board** (P/N TBD; was PP45, 6.2 C8) -> ODrive DC+/DC- pads or TB005-762-07BE [S22] (ODrive end: HARNESS_PIN_MAP) | ODrive S1 #1-#6 (W47-W52) |
 
 ### 7.6 Science (page 7, Kaden: his Rev5 source has J1-J5 [S29], renumbered J701-J705; J706 is a new proposal)
 
@@ -578,10 +596,10 @@ Note: `Integration/README.md` would renumber Comms to 5xx at annotation; this do
 
 | ID | Function | Voltage | Current | Pins | Pin assignment | Mating connector | Harness destination (cable) |
 |---|---|---|---|---|---|---|---|
-| J250 | E-stop panel (S201, 2-NC) | 24 V | <= 2 A | 6 | 1 COIL_FEED -> NC1 in, 2 NC1 out, 3 AUX_24V -> NC2 in, 4 NC2 out, 5-6 spare (3rd contact, TBD) | Deutsch DT 6-pin | PDP J202 (W19) |
+| J250 | E-stop panel (S201, 2-NC) | 24 V | coil current TBD (F217 3 A) | 6 | 1 COIL_FEED -> NC1 in, 2 COIL+ (NC1 out), 3 REC_FEED -> NC2 in, 4 REC_FEED_SW (NC2 out), 5-6 spare (E-stop status contact, TBD) | Deutsch DT 6-pin | PDP J202 (W19) |
 | K201 coil/aux pigtail | Contactor coil + aux | 24 V / dry | coil TBD | **6-position housing, 4 used** | 1 COIL+ (TE lead **red**), 2 COIL- (**black**), 3 AUX_A, 4 AUX_B (**white** aux leads), 5-6 empty; TE coil leads 390 mm [S38] | Mini-Fit Jr. **2x3** 5557-series cable housing (P/N TBD) (6.2 C4; not DT, so it cannot mate with the LED's DT 4-pin, and larger than J215 2x2) | PDP J203 (W20) |
 
-**EV200 auxiliary contact: DECISION D9 (Chris/team, with Bryan and Paul).** TE lists a **minimum load of 8 V / 100 mA** for the EV200 auxiliary contact [S38] (quoted by critic4). Our read in 7.1 / 7.2 (J204 -> J310, 10 k pull-up to 3.3 V) draws **0.33 mA at 3.3 V**, far below that minimum, so the contact-position feedback may be unreliable (contact film not broken through). Options:
+**EV200 auxiliary contact: DECISION D9 (Chris/team, with Bryan and Paul).** TE lists a **minimum load of 8 V / 100 mA** for the EV200 auxiliary contact [S38]. Our read in 7.1 / 7.2 (J204 -> J310, 10 k pull-up to 3.3 V) draws **0.33 mA at 3.3 V**, far below that minimum, so the contact-position feedback may be unreliable (contact film not broken through). Options:
 1. **Wetting-current circuit (recommended):** drive the aux contact from 24V_AUX (F202) through a resistor sized for >= 100 mA (e.g. 24 V / 100 mA = 240 ohm, about 2.4 W: EST, size the resistor and duty when chosen) and read it through an optocoupler into J310 (3.3 V side isolated). Meets 8 V / 100 mA; costs ~2.4 W while closed.
 2. **A contactor with a low-level (dry-circuit) aux rating:** P/N TBD; change K201 only if a rated part is found.
 3. **Read the coil current instead** (current sense on COIL- at J203-2): shows the coil is driven, **not** that the main contacts closed (a welded or stuck contact is not detected, see D2).
@@ -597,7 +615,7 @@ W1-W15 are Chris's [S2][S3]: W1 PDP J217 <-> Comms J1 (6 / 6 pins, 12 V + 5 V), 
 |---|---|---|---|---|---|
 | W16 | BT201 AS150U-F / P200 AS150U-M (2, 24 V) | — | F201 line-side box lug (+) and PDP J201-2 (-) | 8 AWG pair | yes (+/- split) |
 | W17 | F201 load-side box lug | — | K201 A1 stud (ring lug) | 8 AWG | yes |
-| W18 | K201 A2 stud | — | PDP J201-1 | 8 AWG | yes |
+| W18 | K202 A2 stud | — | PDP J201-1 | 8 AWG | yes |
 | W19 | PDP J202 (6, 24 V) | (panel is outside the bay: DT is the wall connector) | J250 (6, 24 V) | 18 AWG x4 (+2 spare) | 6 = 6, yes |
 | W20 | PDP J203 (Mini-Fit Jr. 2x3, 4 used, 24 V coil + dry aux) | — | K201 pigtail (4) | 18 AWG coil, 22 AWG aux | 4 = 4, yes |
 | W21 | PDP J204 (2, 3.3 V) | — | Compute J310 (2, 3.3 V) | 22 AWG pair | 2 = 2, yes |
@@ -616,10 +634,13 @@ W1-W15 are Chris's [S2][S3]: W1 PDP J217 <-> Comms J1 (6 / 6 pins, 12 V + 5 V), 
 | W43-W45 | AMT103 RF / RM / RR (4 used, 5 V) | X43-X45 DTM 4 (22 AWG pigtail, 5.1) | Encoder R J811 / J812 / J813 (4, 5 V) | 24-26 AWG + 22 AWG pigtail at X | 4 = 4, yes |
 | W46 | PDP J220 (Micro-Fit 2x4, 2 used, 12 V) | — | Fans (TBD) | 18 AWG | TBD (fan connector) |
 | W47-W52 | Arm J611-J616 (2, 24 V) | — | ODrive #1-#6 DC pads (2) | 16 AWG pair | yes |
-| W53a | Arm J603 (4, JST GH, CAN; pin 4 empty) | — | ODrive #1 J16 (4, JST GH [S22]; pin 1 12V IN empty) | 26 AWG twisted pair + 26 AWG GND (GH max 26 AWG) | 3 wires: J603 1/2/3 -> J16 2/3/4, yes (7.5) |
+| W53a | Arm J603 (4, JST PH, CAN; pin 4 empty) | — | ODrive #1 J16 (4, JST GH [S22]; pin 1 12V IN empty) | 26 AWG twisted pair + 26 AWG GND (GH max 26 AWG) | 3 wires: J603 1/2/3 -> J16 2/3/4, yes (7.5) |
 | W53b-W53f | ODrive #k J17 (4, GH) | — | ODrive #k+1 J16 (4, GH), k = 1-5; `CAN 120R` ON at #6 only | 26 AWG TP + GND, <= 0.3 m each (EST) | 3 wires 2/3/4 -> 2/3/4, pin 1 empty, yes |
 | W54 | Comms J2 (Micro-Fit 2x4, 2 used, 12 V) | — | Ethernet switch input (connector TBD [S2]) | 18 AWG pair | TBD (device connector) |
 | W55 | Comms J3 (Micro-Fit 2x4, 2 used, 12 V) | — | PoE injector input (connector TBD [S2]) | 18 AWG pair | TBD (device connector) |
+| W56 | PDP J205 (Mini-Fit Jr. 2x3, 4 used) | — | K202 pigtail (4) | 18 AWG coil, 22 AWG aux | 4 = 4, yes |
+| W57 | PDP J206 (2, 3.3 V) | — | Compute J312 (2, 3.3 V) | 22 AWG pair | 2 = 2, yes |
+| W58 | K201 A2 stud | — | K202 A1 stud | 8 AWG | yes |
 
 ---
 
@@ -665,13 +686,13 @@ Rule used: add active protection only where a reversed connection is **plausible
 | PDP bus (C1) | 8200 uF (Bryan) -> keep value, **raise voltage to 50 V** | Main reservoir for 3 MDDS30 + arm; 35 V is only 1.39 x 25.2 V and regen spikes can exceed 35 V | [S4]; rating change EST |
 | Each MDDS30 input | 100 uF / 50 V low-ESR, at the terminal (Krishna) | Local ripple at the 18 kHz switching | **The MDDS30 manual gives no capacitor recommendation** (searched [S8]); value EST, ripple-current rating TBD |
 | Arm entry board | 470 uF / 50 V (EST) | 1 m feed inductance to six ODrives; ODrive on-board capacitance not published [S22] | EST |
-| Each DC/DC input (U201, U202) | per converter datasheet (DFR1015 TBD); placeholder 100 uF / 50 V + 1 uF ceramic | Input stability with harness inductance | EST |
+| Each DC/DC input (U201, U202, U203) | placeholder, drawn as 100 uF / 50 V + 1 uF ceramic | Input stability with harness inductance | EST |
 | Comms U_RFD5V, AP2112K | per Chris [S2] | See [S2] (not redone here) | [S2] |
 | All ICs | 100 nF at each supply pin (Comms C4/C5, Compute C301, encoder C1 already drawn) | Decoupling | EST: common practice, not a per-IC datasheet value; replace with each IC's datasheet recommendation where one exists |
 
 Pre-charge: the REC unit must charge **8,970 uF** (8,200 + 3 x 100 + arm 470 EST) or **9,170 uF EST** with the two 100 uF converter-input placeholders, before K201 closes (capacitor tolerance not included). Its resistor value and time: **TBD (REC manual)**.
 
-### 9.2 Over-voltage and regen energy (review item B-3)
+### 9.2 Over-voltage and regen energy
 
 **Status: not solved. DECISION (Chris/team).**
 
@@ -704,7 +725,7 @@ Energy check (all EST):
 - **Signal grounds:** every signal cable has a GND wire (W5, W6, W7, W21, W31-W33, W37-W39). It carries signal return only (mA).
 - **Single G0/G1 join point = "J0"**: one copper link on the PDP at the U201/U202 input ground. No other wire may tie G1 to G0 **except** the loops listed below, which the decision removes or limits.
 
-### 10.1 Ground loops (review item B-5)
+### 10.1 Ground loops
 
 **Status: not solved. DECISION (Chris/team).**
 
@@ -886,9 +907,9 @@ flowchart TB
 | Comms numbering J1-J10 vs 5xx at annotation | KiCad annotation | Chris |
 | Firmware: PWM ramp >= 0.5 s, left/right stagger, stall detection, K_AUX monitor | No nuisance trips of F201/F203-F205 | Firmware (Lance) |
 
-**Open DECISIONS written in round B2 (none of them is solved; each needs Chris/team sign-off):**
+**Open DECISIONS (none of them is solved; each needs Chris/team sign-off):**
 
-| # | Section | Decision | Recommendation (B2) |
+| # | Section | Decision | Recommendation |
 |---|---|---|---|
 | D1 | 4.1 | Branch fuse family on the 24 V bus (MINI 297 1 kA < 1.74-2.96 kA) | DC-rated midget (KLKD class) if >= 6 kA DC is confirmed, else Class T JJN on F203-F206 |
 | D2 | 2.1 | E-stop / REC pre-charge path, welded K201 | 2-NC E-stop cutting SUPPLY+ and PACK+, F217 REC tap fuse, weld detection; discuss a second series contactor |
@@ -905,18 +926,18 @@ flowchart TB
 
 ## 16. Sources
 
-- [S1] Power Task 5 brief (Tyler), Drive snapshot `_inputs/Power_Task_5_brief.txt`, read 2026-11-30.
+- [S1] Power Task 5 brief (Tyler), team Drive `Power_Task_5.docx`, read 2026-11-30.
 - [S2] Chris, [TASK5_COMMS_NAVI_PROTECTION.md](TASK5_COMMS_NAVI_PROTECTION.md), 2026-11-16 (includes its own sources: Alpha Wire 3055/3051, Blue Sea 80 % rule, ABYC 18 AWG 14 A bundled, Molex Micro-Fit, JST XH, Deutsch DT/DTM, Vishay SMAJ, TI LM74700-Q1).
 - [S3] Chris, `CAN_AND_HARNESS.md` (worktree determined-blackwell-b31a21), draft 2026-11-30: W1-W15, Ricky's arm sheet netlist findings, Teensy pins, Compute sheet notes.
-- [S4] Bryan, `PDP.kicad_sch`, team repo copy (`_drive_snapshot/team_repo_readonly`, commit 3512f8c), netlist exported with kicad-cli 10.0.6 on 2026-11-30; Integration project netlist (Compute_Logic, Comms_Navi) exported the same day.
+- [S4] Bryan, `PDP.kicad_sch`, team repo copy (team repo, commit 3512f8c), netlist exported with kicad-cli 10.0.6 on 2026-11-30; Integration project netlist (Compute_Logic, Comms_Navi) exported the same day.
 - [S5] Task 4 spreadsheet (Drive snapshot 2026-11-30): Drivetrain tab (MDDS30 30 A / 80 A, E-S Motor ~5 A EST, AMT103, SMBJ28A, SMBJ28CA, 100 uF), Comms Navi tab, RoboArm tab, Power Rail Table (Toka).
 - [S6] `URC_2027_Battery_Swap_Report.xlsx` (Drive snapshot): Battery Comparison and Swap Calculator.
 - [S7] `Nov. Demo - Power Spreadsheet.xlsx` (Drive snapshot): Jetson 2.1-3.3 A / 4.5 A at 12 V, Teensy 0.1-0.13 A, demo wire gauges.
 - [S8] Cytron SmartDriveDuo-30 (MDDS30) User's Manual: https://makermotor.com/content/cytron/pn00218-cyt14/MDDS30_User_Manual.pdf (absolute maximum table p.5; safety features p.10-11; DIP table p.12; inputs p.7).
 - [S9] Littelfuse MINI 297 datasheet (latest manufacturer copy; opening-time table p.3, 350 % = 0.08-0.50 s): https://www.littelfuse.com/assetdocs/littelfuse-datasheet-297-mini32v?assetguid=42c9dd21-a88e-4328-8e67-2f832444faf1#page=3 . The older dtsheet.com mirror (350 % = 0.08-0.25 s) is superseded.
-- [S10] Littelfuse automotive Fuseology link (https://www.littelfuse.com/assetdocs/Automotive-Passenger-Car-Catalog?assetguid=455de39d-b1d0-41f5-bcdc-c08d0451fa9c) **redirects to a dead page (Critic, 2026-11-30)**. Claims that relied only on [S10] (MEGA, ATO, MAXI, MIDI AIC) are now TBD.
+- [S10] Littelfuse automotive Fuseology link (https://www.littelfuse.com/assetdocs/Automotive-Passenger-Car-Catalog?assetguid=455de39d-b1d0-41f5-bcdc-c08d0451fa9c) **redirects to a dead page (2026-11-30)**. Claims that relied only on [S10] (MEGA, ATO, MAXI, MIDI AIC) are now TBD.
 - [S11] Eaton Bussmann marine-rated battery fuse (MRBF) catalog page: https://www.eaton.com/ee/et-ee/catalog/emobility/marine-rated-battery-fuse.html (10 kA @ 14 V, 5 kA @ 32 V, 2 kA @ 58 V; 30-300 A).
-- [S12] Eaton Bussmann JJN (Class T) official datasheet: https://www.eaton.com/content/dam/eaton/products/electrical-circuit-protection/fuses/data-sheets/bus-ele-ds-1025-jjn.pdf (300 V AC / 160 V DC, 20 kA AIC @ 160 V DC; checked by the Critic 2026-11-30). The earlier distributor listings (Steiner, CESCO) are dropped. Littelfuse JLLN: https://www.littelfuse.com/products/fuses-overcurrent-protection/fuses/ul-class-fuses/class-t-fuses/jlln/jlln050 (AIC per model, TBD).
+- [S12] Eaton Bussmann JJN (Class T) official datasheet: https://www.eaton.com/content/dam/eaton/products/electrical-circuit-protection/fuses/data-sheets/bus-ele-ds-1025-jjn.pdf (300 V AC / 160 V DC, 20 kA AIC @ 160 V DC; checked 2026-11-30). The earlier distributor listings (Steiner, CESCO) are dropped. Littelfuse JLLN: https://www.littelfuse.com/products/fuses-overcurrent-protection/fuses/ul-class-fuses/class-t-fuses/jlln/jlln050 (AIC per model, TBD).
 - [S13] Mersen 31001T Class T fuse block: https://us.mersen.com/en/products/class-t-300v-fuseholders-class-t/31001t
 - [S14] TE EV200HRANA product page (28 V DC coil, mechanical economizer): https://www.te.com/en/product-4-1618387-1.html ; TE EV200 catalog / model table: https://www.te.com/content/dam/te-com/documents/aerospace-defense-and-marine/aerospace/global/hpg/5-1773450-5editable_section7.pdf#page=21 ; Mouser EV200 guide (H = NO with NO aux): https://www.mouser.com/datasheet/2/418/6/ENG_CS_5_1773450_5_sec7_EV200A_1120-1091743.pdf . (The RS 6900814 "9-36 V coil" listing and the Master Electronics EV200HAANA page describe other coil options and are no longer used for this part.)
 - [S15] ABYC E-11 allowable amperage, 105 C, outside engine spaces, and bundling factors, as published by Blue Sea Systems (https://www.bluesea.com/support/articles/Circuit_Protection/1437/Allowable_Amperage_in_Conductors_for_Over_50_Volt_Systems family of pages). **The Blue Sea site refused automated fetches on 2026-11-30, so these values are transcribed and must be re-verified** (only 18 AWG / 14 A bundled was checked earlier, in [S2]).
@@ -925,7 +946,7 @@ flowchart TB
 - [S18] Molex Micro-Fit 3.0: https://www.molex.com/en-us/products/part-detail/0436500215 ; housing https://www.molex.com/en-us/products/part-detail/43025-0600 ; terminal https://www.molex.com/en-us/products/part-detail/430300007
 - [S19] Molex Mini-Fit Jr.: https://www.molex.com/en-us/products/part-detail/0039281063 ; drawing https://www.molex.com/content/dam/molex/molex-dot-com/products/automated/en-us/salesdrawingpdf/555/5557/039014050_sd.pdf
 - [S20] JST XH: https://www.jst.com/products/crimp-style-connectors-wire-to-board-type/xh-connector-high-box-type/ ; JST GH: https://www.jst.com/wp-content/uploads/2021/08/eGH-new.pdf
-- [S21] TE Deutsch DT / DTM ratings via [S2] (DigiKey); DTP / DTM contact wire ranges: TE catalog https://www.te.com/content/dam/te-com/documents/channel/global/ts-ict-tccat-01-catalog.pdf#page=118 (via the Critic review; standard DTP 10-14 AWG). DTP current rating not checked.
+- [S21] TE Deutsch DT / DTM ratings via [S2] (DigiKey); DTP / DTM contact wire ranges: TE catalog https://www.te.com/content/dam/te-com/documents/channel/global/ts-ict-tccat-01-catalog.pdf#page=118 (standard DTP 10-14 AWG). DTP current rating not checked.
 - [S22] ODrive S1 datasheet: https://docs.odriverobotics.com/v/latest/hardware/s1-datasheet.html ; ODrive CAN guide: https://docs.odriverobotics.com/v/latest/guides/can-guide.html
 - [S23] NVIDIA Jetson Orin Nano dev kit user guide, hardware layout (DC jack 5.5 x 2.5 mm): https://docs.nvidia.com/jetson/orin-nano-devkit/user-guide/latest/hardware_layout.html
 - [S24] PJRC Teensy 4.1: https://www.pjrc.com/store/teensy41.html
@@ -937,4 +958,4 @@ flowchart TB
 - [S30] URC 2027 Requirements and Guidelines 2.a.iii, 2.a.v (via `URC_2027_Rules_Review.md` and the battery report "URC 2027 Rules" tab).
 - [S31] CUI AMT103 (3.6-5.5 V, 6 mA), as listed in [S5]: https://www.mouser.lt/pdfDocs/amt10.pdf
 - [S32] Chris, `Task4_2027_Architecture/PHYSICAL_LAYOUT.md` (zones, 400 x 300 mm bay), 2026-10-27.
-- Research file: Drive snapshot `_inputs/research_connectors_fuses_tvs.md` (connector, fuse, TVS and driver findings with URLs).
+- Research file: own notes, not in this repo (connector, fuse, TVS and driver findings with URLs).

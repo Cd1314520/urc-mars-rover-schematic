@@ -1,0 +1,860 @@
+{
+ "V_full": {
+  "value": 25.2,
+  "unit": "V",
+  "tag": "DATASHEET",
+  "source": "TASK5_ROVER_PROTECTION.md section 0",
+  "note": "6S pack full"
+ },
+ "V_nom": {
+  "value": 22.2,
+  "unit": "V",
+  "tag": "DATASHEET",
+  "source": "TASK5_ROVER_PROTECTION.md section 0",
+  "note": "used for % drop"
+ },
+ "V_low": {
+  "value": 19.8,
+  "unit": "V",
+  "tag": "ASSUMED",
+  "source": "TASK5_ROVER_PROTECTION.md section 0",
+  "note": "planning cutoff, used as open-circuit voltage"
+ },
+ "R_batt": {
+  "value": [
+   0.004,
+   0.01
+  ],
+  "unit": "ohm",
+  "tag": "ASSUMED",
+  "source": "TASK5_ROVER_PROTECTION.md section 3.2",
+  "note": "pack 3-9 mohm + leads 1 mohm, not published by Tattu"
+ },
+ "R_8awg": {
+  "value": 0.004512,
+  "unit": "ohm",
+  "tag": "CALCULATED",
+  "source": "TASK5_ROVER_PROTECTION.md section 5",
+  "note": "0.85 m cable, round trip; length estimated"
+ },
+ "R_12awg": {
+  "value": 0.005381,
+  "unit": "ohm",
+  "tag": "CALCULATED",
+  "source": "TASK5_ROVER_PROTECTION.md section 5",
+  "note": "0.4 m cable, round trip; length estimated"
+ },
+ "R_14awg": {
+  "value": 0.032087,
+  "unit": "ohm",
+  "tag": "CALCULATED",
+  "source": "TASK5_ROVER_PROTECTION.md section 5",
+  "note": "1.5 m cable, round trip; length estimated"
+ },
+ "L_loop": {
+  "value": 1e-06,
+  "unit": "H",
+  "tag": "ASSUMED",
+  "source": "estimate",
+  "note": "about 1 uH per metre of cable pair"
+ },
+ "ESR_bus": {
+  "value": 0.01,
+  "unit": "ohm",
+  "tag": "ASSUMED",
+  "source": "estimate",
+  "note": "series resistance of the bus capacitor"
+ },
+ "C_bus": {
+  "value": 0.00917,
+  "unit": "F",
+  "tag": "CALCULATED",
+  "source": "TASK5_ROVER_PROTECTION.md section 9.1",
+  "note": "8200 + 3x100 + 470 + 2x100 uF; arm and converter parts are placeholders"
+ },
+ "C_tol": {
+  "value": 0.2,
+  "unit": "-",
+  "tag": "ASSUMED",
+  "source": "estimate",
+  "note": "usual electrolytic tolerance"
+ },
+ "R_leak": {
+  "value": 10000,
+  "unit": "ohm",
+  "tag": "ASSUMED",
+  "source": "estimate",
+  "note": "all bus leakage with the loads off"
+ },
+ "R_pre": {
+  "value": [
+   15,
+   25
+  ],
+  "unit": "ohm",
+  "tag": "DATASHEET",
+  "source": "https://www.rec-bms.com/wp-content/uploads/2023/09/UserManualPrecharge_3_1_Timeset.pdf p.3",
+  "note": "15 ohm + 10 ohm NTC: 25 cold, near 15 hot"
+ },
+ "I_pre_max": {
+  "value": 4.0,
+  "unit": "A",
+  "tag": "DATASHEET",
+  "source": "https://www.rec-bms.com/wp-content/uploads/2023/09/UserManualPrecharge_3_1_Timeset.pdf p.10",
+  "note": "largest allowed pre-charge current"
+ },
+ "pre_min_frac": {
+  "value": 0.8,
+  "unit": "-",
+  "tag": "DATASHEET",
+  "source": "https://www.rec-bms.com/wp-content/uploads/2023/09/UserManualPrecharge_3_1_Timeset.pdf p.10",
+  "note": "bus must reach 80 % before the timer ends"
+ },
+ "T_pre": {
+  "value": 4.0,
+  "unit": "s",
+  "tag": "DATASHEET",
+  "source": "https://www.rec-bms.com/wp-content/uploads/2023/09/UserManualPrecharge_3_1_Timeset.pdf p.2",
+  "note": "default for one contactor (1, 2, 4 or 8 s)"
+ },
+ "I_rec": {
+  "value": 0.002,
+  "unit": "A",
+  "tag": "DATASHEET",
+  "source": "https://www.rec-bms.com/wp-content/uploads/2023/09/UserManualPrecharge_3_1_Timeset.pdf p.3",
+  "note": "REC standby current, 30 V row"
+ },
+ "V_uv": {
+  "value": 16.8,
+  "unit": "V",
+  "tag": "DATASHEET",
+  "source": "https://www.meanwell.com/Upload/PDF/RSD-150/RSD-150-SPEC.PDF",
+  "note": "minimum input, taken as converter start/stop voltage"
+ },
+ "I_12_nom": {
+  "value": 4.95,
+  "unit": "A",
+  "tag": "ASSUMED",
+  "source": "TASK5_ROVER_PROTECTION.md section 0",
+  "note": "12 V loads with the Jetson, without fans"
+ },
+ "I_5_nom": {
+  "value": 1.57,
+  "unit": "A",
+  "tag": "ASSUMED",
+  "source": "TASK5_ROVER_PROTECTION.md section 0",
+  "note": "5 V loads"
+ },
+ "I_12_peak": {
+  "value": 8.58,
+  "unit": "A",
+  "tag": "ASSUMED",
+  "source": "TASK5_ROVER_PROTECTION.md section 2.2",
+  "note": "12 V loads, Jetson moved to 19 V, without fans"
+ },
+ "I_12_peak_old": {
+  "value": 13.08,
+  "unit": "A",
+  "tag": "ASSUMED",
+  "source": "TASK5_ROVER_PROTECTION.md section 0",
+  "note": "12 V loads with the Jetson"
+ },
+ "I_5_peak": {
+  "value": 2.9,
+  "unit": "A",
+  "tag": "ASSUMED",
+  "source": "TASK5_ROVER_PROTECTION.md section 0",
+  "note": "5 V loads, upper bound"
+ },
+ "I_fan": {
+  "value": [
+   1.4,
+   1.6
+  ],
+  "unit": "A",
+  "tag": "ASSUMED",
+  "source": "TASK5_ROVER_PROTECTION.md section 2.1 (F215)",
+  "note": "12 V fans, not chosen; 1.6 A is 80 % of the 2 A fuse, 1.4 A is the proposed cap"
+ },
+ "I_sci24": {
+  "value": 4.8,
+  "unit": "A",
+  "tag": "ASSUMED",
+  "source": "proposal",
+  "note": "optional Science 24 V branch, 80 % of a 6 A fuse"
+ },
+ "P_jetson": {
+  "value": 54.0,
+  "unit": "W",
+  "tag": "ASSUMED",
+  "source": "TASK5_ROVER_PROTECTION.md section 2.2",
+  "note": "4.5 A at 12 V"
+ },
+ "eff": {
+  "value": 0.9,
+  "unit": "-",
+  "tag": "DATASHEET",
+  "source": "https://www.meanwell.com/Upload/PDF/RSD-150/RSD-150-SPEC.PDF",
+  "note": "12 V converter, typical"
+ },
+ "eff_5": {
+  "value": 0.8,
+  "unit": "-",
+  "tag": "DATASHEET",
+  "source": "https://www.pololu.com/product/3782",
+  "note": "5 V converter, low end of 80-90 %; RSD-30G-5 gives 84 % typical"
+ },
+ "eff_19": {
+  "value": 0.75,
+  "unit": "-",
+  "tag": "DATASHEET",
+  "source": "https://www.powerstream.com/dc24-19.htm",
+  "note": "low end of the published range"
+ },
+ "aic_mini": {
+  "value": 1000,
+  "unit": "A",
+  "tag": "DATASHEET",
+  "source": "TASK5_ROVER_PROTECTION.md section 4 [S9]",
+  "note": "MINI 297 at 32 V DC"
+ },
+ "aic_klkd": {
+  "value": 10000,
+  "unit": "A",
+  "tag": "DATASHEET",
+  "source": "https://www.littelfuse.com/assetdocs/klkd-datasheet p.2",
+  "note": "UL 248-19 figure; the sheet also gives 50 kA (UL 248-14), the lower one is used"
+ },
+ "aic_jjn": {
+  "value": 20000,
+  "unit": "A",
+  "tag": "DATASHEET",
+  "source": "TASK5_ROVER_PROTECTION.md section 3.2 [S12]",
+  "note": "JJN-80 at 160 V DC"
+ },
+ "t_open": {
+  "value": 0.012,
+  "unit": "s",
+  "tag": "ASSUMED",
+  "source": "estimate",
+  "note": "contactor release time"
+ },
+ "I_drive_nom": {
+  "value": 30.0,
+  "unit": "A",
+  "tag": "ASSUMED",
+  "source": "TASK5_ROVER_PROTECTION.md section 0.1",
+  "note": "six motors at 5 A"
+ },
+ "I_arm_nom": {
+  "value": 3.0,
+  "unit": "A",
+  "tag": "ASSUMED",
+  "source": "TASK5_ROVER_PROTECTION.md section 0.1",
+  "note": "arm, normal"
+ },
+ "I_arm_peak": {
+  "value": 20.0,
+  "unit": "A",
+  "tag": "ASSUMED",
+  "source": "TASK5_ROVER_PROTECTION.md section 0.1",
+  "note": "arm, peak"
+ },
+ "V_safe": {
+  "value": 5.0,
+  "unit": "V",
+  "tag": "ASSUMED",
+  "source": "own limit",
+  "note": "bus counted as discharged; URC gives no number"
+ },
+ "I_off": {
+  "value": 0.001,
+  "unit": "A",
+  "tag": "ASSUMED",
+  "source": "own limit",
+  "note": "battery counted as disconnected"
+ },
+ "R_bleed": {
+  "value": 470,
+  "unit": "ohm",
+  "tag": "ASSUMED",
+  "source": "proposal",
+  "note": "bleed resistor"
+ },
+ "V_mdds": {
+  "value": 35.0,
+  "unit": "V",
+  "tag": "DATASHEET",
+  "source": "TASK5_ROVER_PROTECTION.md section 0 [S8]",
+  "note": "MDDS30 maximum input"
+ },
+ "mass": {
+  "value": [
+   30,
+   50,
+   70
+  ],
+  "unit": "kg",
+  "tag": "ASSUMED",
+  "source": "TASK5_ROVER_PROTECTION.md section 9.2",
+  "note": "50 kg in the document; range is an estimate"
+ },
+ "speed": {
+  "value": [
+   0.3,
+   0.5,
+   1.0,
+   1.5,
+   2.0,
+   2.67
+  ],
+  "unit": "m/s",
+  "tag": "ASSUMED",
+  "source": "TASK5_ROVER_PROTECTION.md section 9.2",
+  "note": "top speed with a 0.2 m wheel"
+ },
+ "V_motor": {
+  "value": 24.0,
+  "unit": "V",
+  "tag": "DATASHEET",
+  "source": "TASK5_ROVER_PROTECTION.md section 0",
+  "note": "motor rated voltage"
+ },
+ "I_stall": {
+  "value": [
+   20,
+   30,
+   40
+  ],
+  "unit": "A",
+  "tag": "ASSUMED",
+  "source": "TASK5_ROVER_PROTECTION.md section 0",
+  "note": "30 A in the document, not measured; range is an estimate"
+ },
+ "t_brake": {
+  "value": 0.5,
+  "unit": "s",
+  "tag": "ASSUMED",
+  "source": "TASK5_ROVER_PROTECTION.md section 3.1",
+  "note": "shortest PWM ramp"
+ },
+ "chop_on": {
+  "value": 30.0,
+  "unit": "V",
+  "tag": "ASSUMED",
+  "source": "TASK5_ROVER_PROTECTION.md section 9.2",
+  "note": "chopper turns on (proposed value)"
+ },
+ "chop_off": {
+  "value": 29.0,
+  "unit": "V",
+  "tag": "ASSUMED",
+  "source": "estimate",
+  "note": "chopper turns off (proposed value)"
+ },
+ "chop_on_new": {
+  "value": 27.0,
+  "unit": "V",
+  "tag": "ASSUMED",
+  "source": "proposal",
+  "note": "lower turn-on, above a full battery"
+ },
+ "chop_off_new": {
+  "value": 26.0,
+  "unit": "V",
+  "tag": "ASSUMED",
+  "source": "proposal",
+  "note": "lower turn-off, above a full battery"
+ },
+ "chop_v_tol": {
+  "value": 0.02,
+  "unit": "-",
+  "tag": "ASSUMED",
+  "source": "estimate",
+  "note": "tolerance of the chopper voltage setting"
+ },
+ "R_chop": {
+  "value": 4.7,
+  "unit": "ohm",
+  "tag": "ASSUMED",
+  "source": "TASK5_ROVER_PROTECTION.md section 9.2",
+  "note": "HS100 4R7 J, 100 W"
+ },
+ "R_chop_tol": {
+  "value": 0.05,
+  "unit": "-",
+  "tag": "DATASHEET",
+  "source": "HS100 series, code J",
+  "note": "resistor tolerance, also used for the other values"
+ },
+ "R_chop_list": {
+  "value": [
+   3.3,
+   2.2,
+   1.5,
+   1.2,
+   1.0,
+   0.82,
+   0.68
+  ],
+  "unit": "ohm",
+  "tag": "ASSUMED",
+  "source": "standard values",
+  "note": "tried in this order"
+ },
+ "t_brake_list": {
+  "value": [
+   0.75,
+   1.0,
+   1.5,
+   2.0,
+   2.5,
+   3.0,
+   4.0
+  ],
+  "unit": "s",
+  "tag": "ASSUMED",
+  "source": "own choice",
+  "note": "tried in this order"
+ },
+ "I_run": {
+  "value": 6.7,
+  "unit": "A",
+  "tag": "ASSUMED",
+  "source": "TASK5_ROVER_PROTECTION.md section 0",
+  "note": "rated motor current"
+ },
+ "I_sweep": {
+  "value": [
+   5,
+   40
+  ],
+  "unit": "A",
+  "tag": "ASSUMED",
+  "source": "own choice",
+  "note": "1 A steps"
+ },
+ "amp_14": {
+  "value": 35.0,
+  "unit": "A",
+  "tag": "DATASHEET",
+  "source": "TASK5_ROVER_PROTECTION.md section 4 [S15]",
+  "note": "14 AWG, pair not bundled"
+ },
+ "I_dtp": {
+  "value": 25.0,
+  "unit": "A",
+  "tag": "DATASHEET",
+  "source": "https://www.deutschconnectors.com.au/amfile/file/download/file/17/product/32933/",
+  "note": "DTP size 12 contact"
+ },
+ "I_dthd": {
+  "value": 60.0,
+  "unit": "A",
+  "tag": "DATASHEET",
+  "source": "https://www.deutschconnectors.com.au/amfile/file/download/file/17/product/32933/",
+  "note": "DTHD size 8 contact"
+ },
+ "F_branch": {
+  "value": 30.0,
+  "unit": "A",
+  "tag": "ASSUMED",
+  "source": "TASK5_ROVER_PROTECTION.md section 4",
+  "note": "F203-F205 rating chosen"
+ },
+ "I_ch": {
+  "value": 30.0,
+  "unit": "A",
+  "tag": "DATASHEET",
+  "source": "TASK5_ROVER_PROTECTION.md section 0 [S8]",
+  "note": "MDDS30 continuous, per channel"
+ },
+ "rule80": {
+  "value": 0.8,
+  "unit": "-",
+  "tag": "ASSUMED",
+  "source": "TASK5_ROVER_PROTECTION.md section 3.1",
+  "note": "80 % design rule"
+ },
+ "drop_max": {
+  "value": 5.0,
+  "unit": "%",
+  "tag": "ASSUMED",
+  "source": "own limit",
+  "note": "PDP to motor; the document gives no limit"
+ },
+ "mini_135": {
+  "value": 1.35,
+  "unit": "-",
+  "tag": "DATASHEET",
+  "source": "TASK5_ROVER_PROTECTION.md section 4 [S9]",
+  "note": "MINI 297: no opening time given below this ratio"
+ },
+ "rsd_in": {
+  "value": [
+   16.8,
+   31.2
+  ],
+  "unit": "V",
+  "tag": "DATASHEET",
+  "source": "https://www.meanwell.com/Upload/PDF/RSD-150/RSD-150-SPEC.PDF",
+  "note": "RSD-150B-12 continuous input"
+ },
+ "rsd30_in": {
+  "value": [
+   9,
+   36
+  ],
+  "unit": "V",
+  "tag": "DATASHEET",
+  "source": "https://www.meanwell.com/Upload/PDF/RSD-30/RSD-30-SPEC.PDF",
+  "note": "RSD-30G-5 continuous input"
+ },
+ "pst_in": {
+  "value": [
+   18,
+   30
+  ],
+  "unit": "V",
+  "tag": "DATASHEET",
+  "source": "https://www.powerstream.com/dc24-19.htm",
+  "note": "PST-DC/2419-5 input; above it the converter needs a power-off reset"
+ },
+ "pst_v": {
+  "value": 19.0,
+  "unit": "V",
+  "tag": "DATASHEET",
+  "source": "https://www.powerstream.com/dc24-19.htm",
+  "note": "output"
+ },
+ "pst_reg": {
+  "value": 4.0,
+  "unit": "%",
+  "tag": "DATASHEET",
+  "source": "https://www.powerstream.com/dc24-19.htm",
+  "note": "1 % line + 3 % load regulation"
+ },
+ "jack_v": {
+  "value": [
+   9,
+   20
+  ],
+  "unit": "V",
+  "tag": "DATASHEET",
+  "source": "NVIDIA SP-11324-001 section 3.8",
+  "note": "Jetson DC jack"
+ },
+ "jack_i": {
+  "value": 3.5,
+  "unit": "A",
+  "tag": "DATASHEET",
+  "source": "NVIDIA SP-11324-001 section 3.8",
+  "note": "Jetson DC jack"
+ },
+ "I_rsd": {
+  "value": 12.5,
+  "unit": "A",
+  "tag": "DATASHEET",
+  "source": "https://www.meanwell.com/Upload/PDF/RSD-150/RSD-150-SPEC.PDF",
+  "note": "RSD-150B-12 output"
+ },
+ "I_pst": {
+  "value": 5.0,
+  "unit": "A",
+  "tag": "DATASHEET",
+  "source": "https://www.powerstream.com/dc24-19.htm",
+  "note": "PST-DC/2419-5 output"
+ },
+ "I_dfr": {
+  "value": 3.0,
+  "unit": "A",
+  "tag": "DATASHEET",
+  "source": "TASK5_ROVER_PROTECTION.md section 2.2",
+  "note": "DFR1015 12 V output without heatsink"
+ },
+ "I_5conv": {
+  "value": 3.6,
+  "unit": "A",
+  "tag": "DATASHEET",
+  "source": "https://www.pololu.com/product/3782",
+  "note": "D36V28F5 at 25.2 V input, read from the maximum current graph; typical, room temperature, still air"
+ },
+ "R_14_to_12": {
+  "value": 0.020178,
+  "unit": "ohm",
+  "tag": "CALCULATED",
+  "source": "TASK5_ROVER_PROTECTION.md section 5",
+  "note": "1.5 m motor lead in 12 AWG, 2 x 1.5 m x 6.726 mohm/m"
+ },
+ "I_5new": {
+  "value": 6.0,
+  "unit": "A",
+  "tag": "DATASHEET",
+  "source": "https://www.meanwell.com/Upload/PDF/RSD-30/RSD-30-SPEC.PDF",
+  "note": "RSD-30G-5 output, no derating up to 55 degC in free air (24 V input)"
+ },
+ "t_start": {
+  "value": 0.2,
+  "unit": "s",
+  "tag": "ASSUMED",
+  "source": "TASK5_ROVER_PROTECTION.md section 0.1",
+  "note": "time at stall current"
+ },
+ "t_ramp": {
+  "value": 0.5,
+  "unit": "s",
+  "tag": "ASSUMED",
+  "source": "TASK5_ROVER_PROTECTION.md section 3.1",
+  "note": "length of the current-limited start"
+ },
+ "ch_vref": {
+  "value": 2.5,
+  "unit": "V",
+  "tag": "DATASHEET",
+  "source": "https://www.ti.com/lit/ds/symlink/lm4040.pdf section 6.8",
+  "note": "U209 LM4040A25I reference"
+ },
+ "ch_vref_tol": {
+  "value": 0.019,
+  "unit": "V",
+  "tag": "DATASHEET",
+  "source": "https://www.ti.com/lit/ds/symlink/lm4040.pdf section 6.8",
+  "note": "limit for -40 to 85 degC"
+ },
+ "ch_vio": {
+  "value": 0.004,
+  "unit": "V",
+  "tag": "DATASHEET",
+  "source": "https://www.ti.com/lit/ds/symlink/lm2903b.pdf section 5.6",
+  "note": "U208 LM2903B input offset, whole temperature range"
+ },
+ "ch_vol": {
+  "value": 0.1,
+  "unit": "V",
+  "tag": "ASSUMED",
+  "source": "estimate",
+  "note": "comparator output when low, at 2.5 mA; the sheet gives 0.4 V at most at 4 mA"
+ },
+ "ch_rtop": {
+  "value": [
+   10000,
+   11500
+  ],
+  "unit": "ohm",
+  "tag": "ASSUMED",
+  "source": "own choice",
+  "note": "R210 and R211, 0.1 %"
+ },
+ "ch_rbot": {
+  "value": 2210,
+  "unit": "ohm",
+  "tag": "ASSUMED",
+  "source": "own choice",
+  "note": "R212, 0.1 %"
+ },
+ "ch_rhys": {
+  "value": 249000,
+  "unit": "ohm",
+  "tag": "ASSUMED",
+  "source": "own choice",
+  "note": "R213, 1 %, sets the hysteresis"
+ },
+ "ch_r_tol": {
+  "value": 0.0025,
+  "unit": "-",
+  "tag": "ASSUMED",
+  "source": "own choice",
+  "note": "0.1 % plus 25 ppm/K over 60 K, for the divider"
+ },
+ "ch_rh_tol": {
+  "value": 0.0175,
+  "unit": "-",
+  "tag": "ASSUMED",
+  "source": "own choice",
+  "note": "1 % plus 100 ppm/K over 75 K, for R213"
+ },
+ "ch_rpull": {
+  "value": 4700,
+  "unit": "ohm",
+  "tag": "ASSUMED",
+  "source": "own choice",
+  "note": "R215, pull-up of the comparator output"
+ },
+ "ch_rin": {
+  "value": 230000,
+  "unit": "ohm",
+  "tag": "DATASHEET",
+  "source": "https://www.ti.com/lit/ds/symlink/ucc27531.pdf section 9.2",
+  "note": "U210 UCC27531 input pull-down"
+ },
+ "ch_rsup": {
+  "value": 1500,
+  "unit": "ohm",
+  "tag": "ASSUMED",
+  "source": "own choice",
+  "note": "R209, feeds the 12 V supply from BUS+"
+ },
+ "ch_vz": {
+  "value": 12,
+  "unit": "V",
+  "tag": "DATASHEET",
+  "source": "https://www.vishay.com/docs/85816/1n4728a.pdf",
+  "note": "D207 1N4742A, 5 %"
+ },
+ "ch_uvlo": {
+  "value": [
+   9.8,
+   9.1
+  ],
+  "unit": "V",
+  "tag": "DATASHEET",
+  "source": "https://www.ti.com/lit/ds/symlink/ucc27531.pdf section 8.5",
+  "note": "UCC27531 highest start and stop voltage; typical 8.9 and 8.2"
+ },
+ "ch_rds": {
+  "value": 0.009,
+  "unit": "ohm",
+  "tag": "ASSUMED",
+  "source": "https://www.infineon.com/dgdl/irfb4110pbf.pdf?fileId=5546d462533600a401535615a9571e0b p.2",
+  "note": "Q202 IRFB4110 4.5 mohm maximum at 25 degC, doubled for a hot part"
+ },
+ "ch_vds": {
+  "value": 100,
+  "unit": "V",
+  "tag": "DATASHEET",
+  "source": "https://www.infineon.com/dgdl/irfb4110pbf.pdf?fileId=5546d462533600a401535615a9571e0b p.2",
+  "note": "Q202 breakdown voltage"
+ },
+ "ch_rth": {
+  "value": 0.402,
+  "unit": "K/W",
+  "tag": "DATASHEET",
+  "source": "https://www.infineon.com/dgdl/irfb4110pbf.pdf?fileId=5546d462533600a401535615a9571e0b p.1",
+  "note": "Q202 junction to case"
+ },
+ "ch_cth": {
+  "value": 0.8,
+  "unit": "J/K",
+  "tag": "ASSUMED",
+  "source": "estimate",
+  "note": "heat capacity of the metal tab of Q202, no heat sink"
+ },
+ "ch_tamb": {
+  "value": 60,
+  "unit": "degC",
+  "tag": "ASSUMED",
+  "source": "estimate",
+  "note": "air inside the electronics bay"
+ },
+ "ch_tj": {
+  "value": 150,
+  "unit": "degC",
+  "tag": "ASSUMED",
+  "source": "own limit",
+  "note": "junction limit; the sheet allows 175 degC"
+ },
+ "ch_l": {
+  "value": 5e-06,
+  "unit": "H",
+  "tag": "ASSUMED",
+  "source": "estimate",
+  "note": "R202 and its leads; Vishay gives no value for NH250"
+ },
+ "ch_lfeed": {
+  "value": 1e-06,
+  "unit": "H",
+  "tag": "ASSUMED",
+  "source": "estimate",
+  "note": "wire from the bus through F218"
+ },
+ "ch_rfeed": {
+  "value": 0.0143,
+  "unit": "ohm",
+  "tag": "ASSUMED",
+  "source": "https://www.farnell.com/datasheets/2603270.pdf p.3",
+  "note": "F218 cold 10.3 mohm (datasheet) plus 4 mohm of wire (estimate)"
+ },
+ "ch_cloc": {
+  "value": 0.0001,
+  "unit": "F",
+  "tag": "ASSUMED",
+  "source": "own choice",
+  "note": "C208 beside the chopper, 63 V"
+ },
+ "ch_esr": {
+  "value": 0.1,
+  "unit": "ohm",
+  "tag": "ASSUMED",
+  "source": "own choice",
+  "note": "largest series resistance allowed for C208"
+ },
+ "ch_pr": {
+  "value": 250,
+  "unit": "W",
+  "tag": "DATASHEET",
+  "source": "https://www.vishay.com/docs/30201/rhnh.pdf",
+  "note": "R202 NH250 on the heat sink of the datasheet"
+ },
+ "ch_over": {
+  "value": 5,
+  "unit": "-",
+  "tag": "DATASHEET",
+  "source": "https://www.vishay.com/docs/30201/rhnh.pdf (short time overload)",
+  "note": "5 times rated power for 5 s"
+ },
+ "ch_t_over": {
+  "value": 5,
+  "unit": "s",
+  "tag": "DATASHEET",
+  "source": "https://www.vishay.com/docs/30201/rhnh.pdf (short time overload)",
+  "note": "5 times rated power for 5 s"
+ },
+ "ch_fuse": {
+  "value": [
+   [
+    16,
+    100
+   ],
+   [
+    17,
+    30
+   ],
+   [
+    18.7,
+    10
+   ],
+   [
+    21.1,
+    5
+   ],
+   [
+    23.4,
+    3
+   ],
+   [
+    25.4,
+    2
+   ],
+   [
+    29.6,
+    1
+   ],
+   [
+    35.2,
+    0.5
+   ],
+   [
+    41,
+    0.3
+   ],
+   [
+    66,
+    0.1
+   ]
+  ],
+  "unit": "A, s",
+  "tag": "DATASHEET",
+  "source": "https://www.farnell.com/datasheets/2603270.pdf p.6",
+  "note": "F218 KLKD012.T, average melting curve, read from the graph"
+ }
+}

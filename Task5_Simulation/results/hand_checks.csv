@@ -1,0 +1,64 @@
+sim,quantity,spice,hand,tolerance_pct,error_pct,ok
+1,"direct peak current, R_batt 4 mohm (A)",960.19,960.21,3,0.00,yes
+1,"direct peak current, R_batt 10 mohm (A)",795.18,795.2,3,0.00,yes
+1,"15 ohm, 9170 uF, loads off: peak current (A)",1.6779,1.68,2,0.12,yes
+1,"15 ohm, 9170 uF, loads off: time to 95 % (s)",0.41641,0.41593,2,0.12,yes
+1,"15 ohm, 9170 uF, loads off: time to 99 % (s)",0.65541,0.65538,2,0.00,yes
+1,"15 ohm, 9170 uF, loads off: resistor energy (J)",2.9127,2.9117,2,0.04,yes
+1,"15 ohm, 11004 uF, loads off: peak current (A)",1.6779,1.68,2,0.12,yes
+1,"15 ohm, 11004 uF, loads off: time to 95 % (s)",0.49941,0.49912,2,0.06,yes
+1,"15 ohm, 11004 uF, loads off: time to 99 % (s)",0.78641,0.78646,2,0.01,yes
+1,"15 ohm, 11004 uF, loads off: resistor energy (J)",3.4952,3.494,2,0.03,yes
+1,"25 ohm, 9170 uF, loads off: peak current (A)",1.0073,1.008,2,0.07,yes
+1,"25 ohm, 9170 uF, loads off: time to 95 % (s)",0.69724,0.6967,2,0.08,yes
+1,"25 ohm, 9170 uF, loads off: time to 99 % (s)",1.1192,1.119,2,0.03,yes
+1,"25 ohm, 9170 uF, loads off: resistor energy (J)",2.9172,2.9117,2,0.19,yes
+1,"25 ohm, 11004 uF, loads off: peak current (A)",1.0073,1.008,2,0.07,yes
+1,"25 ohm, 11004 uF, loads off: time to 95 % (s)",0.83624,0.83605,2,0.02,yes
+1,"25 ohm, 11004 uF, loads off: time to 99 % (s)",1.3432,1.3427,2,0.04,yes
+1,"25 ohm, 11004 uF, loads off: resistor energy (J)",3.5005,3.494,2,0.19,yes
+1,"15 ohm, 9170 uF, converters on: bus voltage where it stops (V)",16.581,16.581,1,0.00,yes
+1,"15 ohm, 9170 uF, converters on: contactor inrush (A)",334.77,328.41,5,1.94,yes
+2,"short at F201, R_batt 4 mohm (A)",6295.3,6296.9,2,0.02,yes
+2,"short at F201, R_batt 10 mohm (A)",2519.2,2519.5,2,0.01,yes
+2,"short at the PDP, R_batt 4 mohm (A)",2959.8,2960.2,2,0.01,yes
+2,"short at the PDP, R_batt 10 mohm (A)",1736.3,1736.4,2,0.01,yes
+2,"short end of drive branch (12 AWG), R_batt 4 mohm (A)",1813.7,1813.9,2,0.01,yes
+2,"short end of drive branch (12 AWG), R_batt 10 mohm (A)",1266.7,1266.8,2,0.01,yes
+3,a0 not pressed: only REC standby (A),0.002,0.002,2,0.00,yes
+3,a0 pressed after start: only REC standby (A),0.002,0.002,2,0.00,yes
+3,a0 pressed in pre-charge: only REC standby (A),0.002,0.002,2,0.00,yes
+3,"a0 transistor failed ON, pressed: only REC standby (A)",0.002,0.002,2,0.00,yes
+3,a0 transistor failed ON: bus 0.1 s after pressing (V),25.122,25.156,2,0.14,yes
+3,a pressed while driving: only REC standby (A),0.002,0.002,2,0.00,yes
+3,a pressed in pre-charge: battery current after 0.1 s (A),0.096085,0.093699,5,2.55,yes
+3,a transistor failed ON: battery current after 0.1 s (A),0.57628,0.57661,5,0.06,yes
+3,c welded: battery current (A),40.746,40.745,1,0.00,yes
+3,"b time to 5 V, no bleed (s)",105.76,111.15,5,4.85,yes
+3,"b time to 5 V, with bleed (s)",4.7876,5.006,5,4.36,yes
+4,"battery open, no chopper, 50 kg, 0.3 m/s: peak bus (V)",31.26,31.26,3,0.00,yes
+4,"battery open, no chopper, 50 kg, 1.0 m/s: peak bus (V)",66.607,66.607,3,0.00,yes
+4,"battery open, no chopper, 50 kg, 2.67 m/s: peak bus (V)",166.54,166.54,3,0.00,yes
+4,"battery open, 4.7 ohm chopper, 50 kg, 2.67 m/s: peak bus (V)",49.036,49.014,3,0.04,yes
+4,"battery connected, 70 kg, 2.67 m/s: peak bus (V)",25.633,25.634,2,0.00,yes
+4,"worst corner, 1.0 ohm + 5 %, new turn-on: peak bus (V)",29.111,29.048,3,0.22,yes
+4,"worst corner, 4.7 ohm + 5 %, new turn-on, braking over 3.0 s: peak bus (V)",28.045,28.031,3,0.05,yes
+5,voltage drop at 5 A (V),0.22339,0.22339,1,0.00,yes
+5,wire loss at 5 A (W),1.5388,1.5388,1,0.00,yes
+5,voltage drop at 30 A (V),1.1601,1.1601,1,0.00,yes
+5,wire loss at 30 A (W),36.126,36.126,1,0.00,yes
+5,voltage drop at 40 A (V),1.5348,1.5348,1,0.00,yes
+5,wire loss at 40 A (W),63.075,63.075,1,0.00,yes
+5,"voltage drop at 30 A, 12 AWG motor lead (V)",0.80282,0.80282,1,0.00,yes
+6,"lowest bus voltage, 25.2 V, 10 mohm, 30 A stall (V)",22.381,22.381,1,0.00,yes
+6,"lowest bus voltage, 19.8 V, 10 mohm, 30 A stall (V)",17.449,17.45,1,0.00,yes
+6,"lowest bus voltage, 19.8 V, start at 15 A per motor, Science 24 V 0 A (V)",18.022,18.022,1,0.00,yes
+6,"lowest bus voltage, 19.8 V, start at 14 A per motor, Science 24 V 4.8 A (V)",18.039,18.039,1,0.00,yes
+7,"turn-on voltage, nominal (V)",27.033,27.028,1,0.02,yes
+7,"turn-off voltage, nominal (V)",26.031,26.04,1,0.03,yes
+7,"turn-on voltage, tolerances high (V)",27.41,27.405,1,0.02,yes
+7,"turn-off voltage, tolerances high (V)",26.437,26.473,1,0.13,yes
+7,"worst corner, peak bus (V)",29.34,29.334,3,0.02,yes
+7,"MOSFET open, peak bus (V)",210.8,215.93,3,2.38,yes
+7,"MOSFET shorted, full battery: current (A)",25.877,25.878,1,0.00,yes
+7,"MOSFET shorted, low battery: current (A)",18.336,18.337,1,0.00,yes

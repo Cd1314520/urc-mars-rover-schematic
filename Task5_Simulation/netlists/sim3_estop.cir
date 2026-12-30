@@ -1,0 +1,52 @@
+* Sim 3 (a)-(d): E-stop with the main path corrected (24V_FUSED to K201 A1, System+15 to the bus)
+.param VB=25.2
+.param RSRC=8.512m
+.param RPRE=15
+.param ISTBY=2m
+.param CBUS=9.17m
+.param RLEAK=10k
+.param RBLEED=1e9
+.param RMOT=0.6727
+.param PCONV=94.48
+.param VUV=16.8
+* TK contactor closes, TPOFF pre-charge transistor off, TOPEN contactor opens, TREL closes again
+.param TK=4
+.param TPOFF=4
+.param TOPEN=5.012
+.param TREL=1000
+* TNC2 = time the second E-stop contact cuts Pack+/Supply+ (1000 = not fitted)
+.param TNC2=1000
+* TLOAD loads on, TMOFF motors commanded to stop
+.param TLOAD=4.5
+.param TMOFF=5
+* RWELD1 = 10u means K201 is welded; RK2 = 10u means there is no second contactor
+.param RWELD1=1e9
+.param RK2=10u
+.param TSTOP=10
+Vbat  b   0    {VB}
+Rsrc  b   fus  {RSRC}
+* REC tap through the second E-stop contact NC2
+Snc2  fus tap  nc2 0 contact
+Vnc2  nc2 0    PWL(0 1 {TNC2} 1 {TNC2+10u} 0)
+Rrec  tap 0    {VB/ISTBY}
+Spc   tap x    pc 0 contact
+Vpc   pc  0    PWL(0 0 1m 1 {TPOFF} 1 {TPOFF+10u} 0)
+Rpre  x   bus  {RPRE}
+* K201 then K202 in series, same coil loop
+S1    fus m    k 0 contact
+Rw1   fus m    {RWELD1}
+S2    m   bus  k 0 contact
+Rk2   m   bus  {RK2}
+Vk    k   0    PWL(0 0 {TK} 0 {TK+10u} 1 {TOPEN} 1 {TOPEN+10u} 0 {TREL} 0 {TREL+10u} 1)
+* bus capacitor, leakage, bleed resistor, motors, converters
+Cbus  bus 0    {CBUS}
+Rleak bus 0    {RLEAK}
+Rbl   bus 0    {RBLEED}
+Smot  bus mo   mc 0 contact
+Rmot  mo  0    {RMOT}
+Vmc   mc  0    PWL(0 0 {TLOAD} 0 {TLOAD+10u} 1 {TMOFF} 1 {TMOFF+10u} 0)
+Ven   en  0    PWL(0 0 {TLOAD} 0 {TLOAD+1m} 1)
+Bconv bus 0    I=V(en)*{PCONV}/max(V(bus),1)/(1+exp(-(V(bus)-{VUV})/0.1))
+.model contact sw(vt=0.5 vh=0 ron=10u roff=1e9)
+.tran {TSTOP/5000} {TSTOP} 0 {TSTOP/5000}
+.end
